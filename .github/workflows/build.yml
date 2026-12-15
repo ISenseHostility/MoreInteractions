@@ -44,8 +44,14 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      # Maven Central sometimes rate-limits GitHub's runners (HTTP 429), so a failed build is tried once more.
       - name: Build
-        run: ./gradlew build
+        run: |
+          ./gradlew build || {
+            echo "::warning::Build failed, trying once more in 30 seconds."
+            sleep 30
+            ./gradlew build
+          }
       - name: Upload jars
         uses: actions/upload-artifact@v4
         with:

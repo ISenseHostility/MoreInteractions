@@ -102,9 +102,20 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build and publish to ${{ matrix.tasks }}
+      # Maven Central sometimes rate-limits GitHub's runners (HTTP 429), so a failed build is tried once more.
+      # Uploads are never retried, so a file can't end up on a site twice.
+      - name: Build
         run: |
-          tasks=(":$LOADER:build")
+          ./gradlew ":$LOADER:build" || {
+            echo "::warning::Build failed, trying once more in 30 seconds."
+            sleep 30
+            ./gradlew ":$LOADER:build"
+          }
+        env:
+          LOADER: ${{ matrix.loader }}
+      - name: Publish to ${{ matrix.tasks }}
+        run: |
+          tasks=()
           for site in $SITES; do
             tasks+=(":$LOADER:$site")
           done
