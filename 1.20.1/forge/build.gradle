@@ -1,0 +1,63 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        configureEach {
+            systemProperty('forge.enabledGameTestNamespaces', mod_id)
+            ideName = "Forge ${it.name.capitalize()} (${project.path})"
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// The common mixins target official names: the annotation processor writes a refmap so they also find the SRG names Forge runs on.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+dependencies {
+    annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+
+    // Balm for Forge 1.20.1 is published with SRG names; modImplementation remaps it to official names for development.
+    modImplementation("net.blay09.mods:balm-forge:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+    }
+}
+
+// Forge 1.20.1 runs on SRG names: the jar is reobfuscated after it's built.
+tasks.named('jar') {
+    finalizedBy('reobfJar')
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+}
+
+ext {
+    publishLoaderName = 'Forge'
+    // The Forge 1.20.1 jar also runs on NeoForge 47.1, so it is listed for both.
+    publishLoaders = forge_publish_loaders.split(',').collect { it.trim().toLowerCase() }
+    curseforgeLoaders = forge_publish_loaders.split(',').collect { it.trim() }
+    publishJar = tasks.named('reobfJar').get()
+    requiredMods = ['balm']
+}
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
+apply from: rootProject.file('publish.gradle')

@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>More Interactions: banner</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 512px; }
+  .title { position: absolute; left: 560px; top: 56px; }
+  .wordmark { font-size: 150px; --o: 8px; }
+  .tagline {
+    position: absolute; left: 568px; top: 238px;
+    font: 500 34px/1.3 'Pixelify Sans', sans-serif;
+    color: var(--cream);
+    --s: 4px;
+  }
+  .tagline b { color: var(--gold); font-weight: 500; }
+  .chips { position: absolute; left: 568px; top: 354px; display: flex; gap: 16px; }
+  .chip { font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back">More Interactions</span>
+      <span class="front"><i class="wool">More</i> <i class="meadow">Interactions</i></span>
+    </div>
+    <div class="tagline px-outline">Shear with swords, pluck chickens, crack bricks.<br><b>And maybe don't punch that cactus.</b></div>
+    <div class="chips"><span class="chip">Fabric</span><span class="chip">Forge</span><span class="chip">NeoForge</span></div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, heights, ground, blades, rng, ready } = PX;
+  const W = 200, H = 64, SCALE = 8;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+
+  // Golden-hour sky.
+  vGradient(c, 0, 0, W, 50, [C.sky0, C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
+  c.fillStyle = C.sky5; c.fillRect(0, 50, W, H - 50);
+  const inside = frame(c, W, H, 4, C.ink);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+
+  // The sun, low over the hills on the left.
+  glow(c, 22.5, 20.5, 20, [C.sky3, C.sky4, C.sky5], inner);
+  draw(c, S.sun(16), 15, 13);
+
+  // Clouds drifting behind the title.
+  draw(c, S.cloud(26, 3), 44, 6);
+  draw(c, S.cloud(20, 8), 150, 3);
+  draw(c, S.cloud(16, 5), 110, 24);
+  draw(c, S.cloud(14, 9), 2, 2);
+
+  // Rolling hills far away.
+  const far = heights(W, 11, 44, 3);
+  const mid = heights(W, 23, 49, 2);
+  for (let x = 1; x < W - 1; x++) {
+    for (let y = far[x]; y < H - 1; y++) if (inner(x, y)) px(c, x, y, y === far[x] ? '#e8d48c' : C.hillFar);
+    for (let y = mid[x]; y < H - 1; y++) if (inner(x, y)) px(c, x, y, y === mid[x] ? '#cddb7e' : C.hillMid);
+  }
+
+  // The meadow, flat where things stand, with a pond on the right.
+  const near = heights(W, 5, 55, 1, [[2, 66, 54], [118, 166, 55], [167, 198, 54]]);
+  const pond = { x0: 122, x1: 168, y: 55 };
+  const inPond = (x, y) => x >= pond.x0 && x < pond.x1 && y >= pond.y && y < H - 2 &&
+    !(y >= H - 4 && (x < pond.x0 + 3 || x >= pond.x1 - 3)) && !(y >= H - 3 && (x < pond.x0 + 6 || x >= pond.x1 - 6));
+  ground(c, 1, W - 1, near, H - 1, (x, y) => inner(x, y) && !inPond(x, y));
+  for (let x = pond.x0; x < pond.x1; x++) {
+    for (let y = pond.y; y < H - 1; y++) {
+      if (!inPond(x, y) || !inner(x, y)) continue;
+      const d = y - pond.y;
+      px(c, x, y, d === 0 ? (x % 5 === 0 ? C.waterLight : C.water) : d < 3 ? C.water : d < 5 ? C.waterDark : C.waterDeep);
+    }
+  }
+  blades(c, 2, W - 2, near, 17, (x) => (x >= pond.x0 - 1 && x <= pond.x1) || (x > 4 && x < 64));
+
+  // A fence behind the sheep.
+  draw(c, S.fence(34), 2, 46);
+
+  // The sheep, half shorn, with the sword that did it and a flurry of wool.
+  draw(c, S.sword(), 24, 37);
+  draw(c, S.sheep(0.4), 6, 40, { flip: true });
+  draw(c, S.tuft(), 36, 33);
+  draw(c, S.tuft(), 31, 28);
+  draw(c, S.tuft(), 40, 38);
+
+  // A chicken a few feathers lighter, and the shears.
+  draw(c, S.chicken(), 46, 41);
+  draw(c, S.feather(), 59, 34);
+  draw(c, S.feather(), 52, 30);
+
+  // A boat on the pond, and a hungry squid underneath it.
+  draw(c, S.boat(), 134, pond.y - 4);
+  draw(c, S.squid(), 154, pond.y - 4);
+
+  // Bricks, one cracked, and a cactus nobody should punch.
+  draw(c, S.bricks(false, 9), 168, 44);
+  draw(c, S.bricks(true, 9), 177, 44);
+  draw(c, S.bricks(false, 9), 172, 34);
+  draw(c, S.cactus(12), 188, 41);
+
+  frame(c, W, H, 4, C.ink);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:pickaxes",
+    { "id": "#forge:tools/pickaxes", "required": false },
+    { "id": "#c:pickaxes", "required": false }
+  ]
+}

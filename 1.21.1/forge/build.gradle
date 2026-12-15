@@ -1,0 +1,63 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    // Forge for 1.21.1 runs on Mojang's names: the jar needs no reobfuscation.
+    reobf = false
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+// Forge finds the mod in development by its classes and resources sharing one folder.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation("net.blay09.mods:balm-forge:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+        // Balm lists Forge itself and JEI as runtime dependencies; both come from elsewhere or aren't needed.
+        exclude group: 'net.minecraftforge', module: 'forge'
+        exclude group: 'mezz.jei'
+    }
+}
+
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+}
+
+ext {
+    publishLoaderName = 'Forge'
+    publishLoaders = ['forge']
+    curseforgeLoaders = ['Forge']
+    publishJar = tasks.named('jar').get()
+    requiredMods = ['balm']
+}
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
+apply from: rootProject.file('publish.gradle')

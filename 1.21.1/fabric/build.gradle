@@ -1,0 +1,58 @@
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    modImplementation("net.blay09.mods:balm-fabric:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+        // Balm lists JEI as a runtime dependency; this mod doesn't need it.
+        exclude group: 'mezz.jei'
+    }
+}
+
+// Fabric runs on intermediary names, so the common mixins need the refmap Loom writes.
+// Forge and NeoForge run on Mojang's names for 1.21.1 and need none.
+processResources {
+    filesMatching("${mod_id}.mixins.json") {
+        filter { String line -> line.contains('"package"') ? line + "\n  \"refmap\": \"${mod_id}.refmap.json\"," : line }
+    }
+}
+
+loom {
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+ext {
+    publishLoaderName = 'Fabric'
+    publishLoaders = ['fabric']
+    curseforgeLoaders = ['Fabric']
+    publishJar = tasks.named('remapJar').get()
+    requiredMods = ['fabric-api', 'balm']
+}
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
+apply from: rootProject.file('publish.gradle')

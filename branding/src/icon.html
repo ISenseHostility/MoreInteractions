@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>More Interactions: icon</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+</head>
+<body>
+<div id="art"></div>
+<script>
+  const { icon, scaled, ready, param } = PX;
+  document.getElementById('art').appendChild(scaled(icon(), +param('scale', 16)));
+  ready();
+</script>
+</body>
+</html>

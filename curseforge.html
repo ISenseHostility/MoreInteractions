@@ -1,0 +1,87 @@
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/banner.png" alt="More Interactions" width="800" /></p>
+
+<p style="text-align: center;">
+<a href="https://fabricmc.net/use/"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/badges/fabric.png" alt="Runs on Fabric" width="110" height="40" /></a>
+<a href="https://files.minecraftforge.net/"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/badges/forge.png" alt="Runs on Forge" width="108" height="40" /></a>
+<a href="https://neoforged.net/"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/badges/neoforge.png" alt="Runs on NeoForge" width="138" height="40" /></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/badges/requires-balm.png" alt="Requires Balm" width="112" height="40" /></a>
+<a href="https://github.com/ISenseHostility/MoreInteractions"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/badges/github.png" alt="Source on GitHub" width="122" height="40" /></a>
+</p>
+
+<p style="text-align: center;"><strong>Shear with swords, pluck chickens, crack bricks. And maybe don't punch that cactus.</strong></p>
+
+<p><strong>More Interactions</strong> adds a handful of small, vanilla-style interactions to Minecraft. Things you'd expect to work, or that maybe shouldn't, but now do: shear a sheep with your sword, pluck a feather off a chicken, crack stone bricks with a pickaxe, and think twice before eating raw meat, punching a cactus or rowing over a squid.</p>
+
+<p>No new blocks or items, nothing to craft or learn. Every interaction can be switched off on its own.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/features.png" alt="Features" width="800" /></p>
+
+<table>
+<tbody>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/sword-shearing.png" alt="" width="64" height="64" /></td><td><strong>Shear sheep with a sword.</strong> Right-click a sheep with a sword and it drops its wool, like with shears. It works, but the sheep takes a little damage, and the sword some durability.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/feather-plucking.png" alt="" width="64" height="64" /></td><td><strong>Pluck feathers.</strong> Right-click a chicken with shears to pluck a feather off it. The chicken doesn't enjoy it either.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/food-poisoning.png" alt="" width="64" height="64" /></td><td><strong>Food poisoning.</strong> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite, and how bad it gets follows the difficulty.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/squids.png" alt="" width="64" height="64" /></td><td><strong>Hungry squids.</strong> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/touch-fire.png" alt="" width="64" height="64" /></td><td><strong>Fire is hot.</strong> Punch fire (or soul fire) with your bare hand and you catch fire yourself.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/touch-cactus.png" alt="" width="64" height="64" /></td><td><strong>Cacti are prickly.</strong> Punching a cactus with your bare hand hurts.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/broken-tool-drops.png" alt="" width="64" height="64" /></td><td><strong>Broken tools leave something behind.</strong> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot.</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/crack-bricks.png" alt="" width="64" height="64" /></td><td><strong>Crack bricks.</strong> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable.</td></tr>
+</tbody>
+</table>
+
+<p>The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/installation.png" alt="Installation" width="800" /></p>
+
+<ol>
+<li>Install <a href="https://fabricmc.net/use/">Fabric</a>, <a href="https://files.minecraftforge.net/">Forge</a> or <a href="https://neoforged.net/">NeoForge</a> for Minecraft 1.20.1 or 1.21.1. (On 1.20.1, the Forge version also runs on NeoForge.)</li>
+<li>Download <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><strong>Balm</strong></a> (required on every loader) and, on Fabric, <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><strong>Fabric API</strong></a>.</li>
+<li>Put More Interactions and its dependencies in your <code>mods</code> folder.</li>
+<li>Playing multiplayer? Install it on the server and on every client.</li>
+</ol>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/configuration.png" alt="Configuration" width="800" /></p>
+
+<p>The config file is created the first time you start the game, at <code>config/more_interactions-common.toml</code>. Every interaction has its own section with an <code>enabled</code> switch. Damage is in half hearts, durations in seconds.</p>
+
+<table>
+<thead>
+<tr><th>Section</th><th>Options (defaults)</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>shearWithSword</code></td><td><code>enabled</code> (true), <code>damage</code> (1.0)</td><td>Swords shear sheep, and how much that hurts the sheep.</td></tr>
+<tr><td><code>pluckFeathers</code></td><td><code>enabled</code> (true), <code>damage</code> (1.0)</td><td>Shears pluck chickens, and how much that hurts the chicken.</td></tr>
+<tr><td><code>foodPoisoning</code></td><td><code>enabled</code> (true), <code>chance</code> (50), <code>durationSeconds</code> (20), <code>severity</code> (AUTO)</td><td>Food poisoning from raw food. Severity is <code>WEAK</code>, <code>MILD</code> or <code>SEVERE</code> (Hunger I to III); <code>AUTO</code> follows the difficulty.</td></tr>
+<tr><td><code>squids</code></td><td><code>attackBabyTurtles</code> (true), <code>attackBoats</code> (true), <code>damage</code> (3.0)</td><td>Squids hunting turtles and boats, and how hard they bite.</td></tr>
+<tr><td><code>touchFire</code></td><td><code>enabled</code> (true), <code>burnSeconds</code> (4)</td><td>Punching fire sets you on fire, and for how long.</td></tr>
+<tr><td><code>touchCactus</code></td><td><code>enabled</code> (true), <code>damage</code> (2.0)</td><td>Punching a cactus hurts, and how much.</td></tr>
+<tr><td><code>brokenToolDrops</code></td><td><code>enabled</code> (true)</td><td>Broken tools drop a piece of their material.</td></tr>
+<tr><td><code>crackBricks</code></td><td><code>enabled</code> (true), <code>bricks</code> (the vanilla bricks)</td><td>Pickaxes crack bricks. Add your own as <code>"&lt;block&gt; -&gt; &lt;cracked block&gt;"</code>.</td></tr>
+</tbody>
+</table>
+
+<p>Coming from version 4.0.0 or older? The config file changed, so take a look at the new one.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/datapacks.png" alt="Tags &amp; datapacks" width="800" /></p>
+
+<p>Which items and mobs take part is decided by tags, so datapacks and modpacks can add their own:</p>
+<ul>
+<li><code>more_interactions:is_sword</code>, <code>is_shears</code> and <code>is_pickaxe</code> (items): the tools for shearing, plucking and cracking.</li>
+<li><code>more_interactions:gives_food_poisoning</code> (items): the food that can make you sick.</li>
+<li><code>more_interactions:is_sheep</code> and <code>is_chicken</code> (entity types): the mobs you can shear and pluck.</li>
+</ul>
+<p>Swords, shears and pickaxes from other mods are usually recognised without any changes.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/faq.png" alt="FAQ" width="800" /></p>
+
+<p><strong>Can I turn off a single interaction?</strong><br />Yes, every interaction has its own setting.</p>
+
+<p><strong>Squids keep breaking my boat!</strong><br />Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Set <code>squids.attackBoats</code> to <code>false</code> if you'd rather sail in peace.</p>
+
+<p><strong>Does food poisoning happen in creative mode?</strong><br />No. It also never happens on Peaceful with the default <code>AUTO</code> severity.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/support.png" alt="Support" width="800" /></p>
+
+<p>Bugs, crashes and ideas go to the <a href="https://github.com/ISenseHostility/MoreInteractions/issues">issue tracker</a>. Please include your Minecraft version, mod loader and a log if something crashed.</p>
+
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/footer.png" alt="Have fun out there!" width="800" /></p>

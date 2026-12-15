@@ -1,0 +1,25 @@
+package tech.jarno.more_interactions.mixin;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import tech.jarno.more_interactions.squid.SquidHunting;
+
+/** Adds the hunting goals to every squid, glow squids included. */
+@Mixin(Squid.class)
+public abstract class SquidMixin extends WaterAnimal {
+
+    protected SquidMixin(EntityType<? extends WaterAnimal> type, Level level) {
+        super(type, level);
+    }
+
+    @Inject(method = "registerGoals", at = @At("TAIL"))
+    private void more_interactions$addHuntingGoals(CallbackInfo ci) {
+        SquidHunting.addGoals((Squid) (Object) this, goalSelector, targetSelector);
+    }
+}

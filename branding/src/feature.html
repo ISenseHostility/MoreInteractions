@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>More Interactions: feature tile</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+</head>
+<body>
+<div id="art"></div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, ground, ready, param } = PX;
+  const W = 32, H = 32, SCALE = 4;
+  const name = param('name', 'sword-shearing');
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+
+  // Every tile: golden sky over a strip of meadow.
+  function backdrop(groundTop = 25) {
+    vGradient(c, 0, 0, W, H, [C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
+    const inside = frame(c, W, H, 3, C.ink);
+    if (groundTop < H) ground(c, 1, W - 1, Array(W).fill(groundTop), H - 1, inside);
+    return inside;
+  }
+
+  const scenes = {
+    'sword-shearing'() {
+      backdrop();
+      draw(c, S.sword(), 15, 5);
+      draw(c, S.sheep(0.4), 2, 11, { flip: true });
+      draw(c, S.tuft(), 25, 14);
+      draw(c, S.tuft(), 4, 4);
+    },
+    'feather-plucking'() {
+      backdrop();
+      draw(c, S.chicken(), 3, 12);
+      draw(c, S.shears(), 18, 12);
+      draw(c, S.feather(), 19, 2);
+      draw(c, S.feather(), 25, 6);
+    },
+    'food-poisoning'() {
+      backdrop(26);
+      glow(c, 15.5, 17.5, 13, [C.sky4, '#e9f3b0', '#d6ec92'], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
+      draw(c, S.meat(), 9, 13);
+      draw(c, S.stink(), 4, 3);
+      draw(c, S.stink(), 21, 4);
+      draw(c, S.stink(), 13, 1);
+    },
+    squids() {
+      const inside = backdrop(H);
+      // Sea instead of meadow.
+      for (let x = 1; x < W - 1; x++) for (let y = 14; y < H - 1; y++) {
+        if (!inside(x, y)) continue;
+        const d = y - 14;
+        px(c, x, y, d === 0 ? (x % 4 === 0 ? C.waterLight : C.water) : d < 4 ? C.water : d < 9 ? C.waterDark : C.waterDeep);
+      }
+      draw(c, S.boat(), 6, 10);
+      draw(c, S.squid(), 11, 17);
+      draw(c, S.heart(true), 23, 3);
+    },
+    'touch-fire'() {
+      backdrop(26);
+      glow(c, 15.5, 18.5, 13, [C.sky4, C.flameCore, C.flameHot], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
+      draw(c, S.fire(), 11, 16);
+      draw(c, S.heart(true), 21, 4);
+      draw(c, S.heart(false), 5, 6);
+    },
+    'touch-cactus'() {
+      backdrop(26);
+      draw(c, S.cactus(17), 11, 9);
+      draw(c, S.heart(true), 22, 5);
+      draw(c, S.heart(false), 3, 7);
+    },
+    'broken-tool-drops'() {
+      backdrop(26);
+      // The pickaxe snaps in two: the head flies up, the stub of the handle drops.
+      draw(c, S.pickaxe('head'), 7, 2);
+      draw(c, S.pickaxe('grip'), 7, 2);
+      draw(c, S.pickaxe('stub'), 1, 9);
+      draw(c, S.snap(), 8, 12);
+      // ...and leaves a piece of its material behind.
+      draw(c, S.ingot(), 17, 19);
+      draw(c, S.snap(), 26, 14);
+    },
+    'crack-bricks'() {
+      backdrop(27);
+      draw(c, S.bricks(true, 14), 3, 12);
+      draw(c, S.pickaxe(), 15, 2);
+    },
+  };
+
+  scenes[name]();
+  frame(c, W, H, 3, C.ink);
+  document.getElementById('art').appendChild(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

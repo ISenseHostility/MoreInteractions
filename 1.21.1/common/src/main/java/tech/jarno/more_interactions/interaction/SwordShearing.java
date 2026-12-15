@@ -1,0 +1,55 @@
+package tech.jarno.more_interactions.interaction;
+
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import tech.jarno.more_interactions.ModTags;
+import tech.jarno.more_interactions.MoreInteractions;
+import tech.jarno.more_interactions.MoreInteractionsConfig;
+
+/** Right-click a sheep with a sword to shear it, hurting it a little. */
+public final class SwordShearing {
+
+    private SwordShearing() {
+    }
+
+    public static InteractionResult onInteract(Player player, Level level, InteractionHand hand, Entity target) {
+        MoreInteractionsConfig.ShearWithSword config = MoreInteractions.config().shearWithSword;
+        ItemStack stack = player.getItemInHand(hand);
+        if (!config.enabled || !ModTags.isSword(stack) || !ModTags.isSheep(target)) {
+            return InteractionResult.PASS;
+        }
+        if (!(target instanceof LivingEntity sheep) || !sheep.isAlive() || sheep.isBaby() || sheep.hurtTime > 0) {
+            return InteractionResult.PASS;
+        }
+        if (target instanceof Shearable shearable && !shearable.readyForShearing()) {
+            return InteractionResult.PASS;
+        }
+
+        if (!level.isClientSide()) {
+            if (target instanceof Shearable shearable) {
+                shearable.shear(SoundSource.PLAYERS);
+            } else {
+                // A modded sheep that isn't shearable the vanilla way: drop wool for it.
+                level.playSound(null, sheep, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
+                sheep.spawnAtLocation(new ItemStack(Items.WHITE_WOOL, 1 + sheep.getRandom().nextInt(2)), 1);
+            }
+            sheep.gameEvent(GameEvent.SHEAR, player);
+
+            if (config.damage > 0) {
+                sheep.hurt(level.damageSources().playerAttack(player), config.damage);
+            }
+            ToolDamage.damage(player, hand);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+}

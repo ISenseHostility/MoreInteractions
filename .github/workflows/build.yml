@@ -1,0 +1,59 @@
+name: build
+# Builds every Minecraft version and loader on each push and pull request,
+# and keeps the jars as a workflow artifact for a week.
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - 'curseforge.html'
+      - 'branding/**'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'curseforge.html'
+      - 'branding/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.20.1', '1.21.1']
+    defaults:
+      run:
+        working-directory: ${{ matrix.minecraft }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      # Gradle runs on Java 21 for both versions (Fabric Loom needs it). The 1.20.1 build
+      # compiles for Java 17 through a Gradle toolchain, found on the runner or downloaded.
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: ./gradlew build
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: more-interactions-${{ matrix.minecraft }}
+          path: |
+            ${{ matrix.minecraft }}/fabric/build/libs/*.jar
+            ${{ matrix.minecraft }}/forge/build/libs/*.jar
+            ${{ matrix.minecraft }}/neoforge/build/libs/*.jar
+            !${{ matrix.minecraft }}/**/*-sources.jar
+          if-no-files-found: error
+          retention-days: 7

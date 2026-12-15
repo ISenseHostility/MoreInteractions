@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:swords",
+    { "id": "#forge:tools/swords", "required": false },
+    { "id": "#c:swords", "required": false }
+  ]
+}

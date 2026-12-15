@@ -1,0 +1,11 @@
+{
+  "name": "more-interactions-branding",
+  "private": true,
+  "description": "Renders the More Interactions logo, icon, banner, section headers, feature tiles and badges.",
+  "scripts": {
+    "render": "node render.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

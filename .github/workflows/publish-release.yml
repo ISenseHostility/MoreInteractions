@@ -1,0 +1,172 @@
+name: publish-release
+# Publishes the versions in 1.20.1/gradle.properties and 1.21.1/gradle.properties to
+# CurseForge and Modrinth, then tags the commit and makes a GitHub release with the jars.
+#
+# Before the first run, set up (Settings > Secrets and variables > Actions):
+#   secrets    CURSEFORGE_TOKEN   https://legacy.curseforge.com/account/api-tokens
+#              MODRINTH_TOKEN     https://modrinth.com/settings/pats (scopes: create versions, write projects)
+#   variables  CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID
+#              (or put the ids in curseforge_project_id / modrinth_project_id in each gradle.properties)
+#
+# To release: raise `version` in <minecraft>/gradle.properties, add a "## <version>" section to
+# CHANGELOG.md, push, then run this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: 'Minecraft version'
+        type: choice
+        options:
+          - all
+          - '1.21.1'
+          - '1.20.1'
+        default: all
+      fabric:
+        description: 'Fabric'
+        type: boolean
+        default: true
+      forge:
+        description: 'Forge (on 1.20.1 also listed for NeoForge)'
+        type: boolean
+        default: true
+      neoforge:
+        description: 'NeoForge (1.21.1)'
+        type: boolean
+        default: true
+      sites:
+        description: 'Publish to (pick one site to retry a failed upload)'
+        type: choice
+        options:
+          - curseforge and modrinth
+          - curseforge
+          - modrinth
+        default: curseforge and modrinth
+      modrinth_page:
+        description: 'Update the Modrinth description from modpage.md'
+        type: boolean
+        default: true
+      github_release:
+        description: 'Tag the commit and make a GitHub release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      releases: ${{ steps.plan.outputs.releases }}
+      has_releases: ${{ steps.plan.outputs.has_releases }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check versions, changelog, project ids and tokens
+        id: plan
+        run: .github/scripts/plan-release.sh
+        env:
+          MINECRAFT: ${{ inputs.minecraft }}
+          LOADERS: ${{ inputs.fabric && 'fabric' || '' }} ${{ inputs.forge && 'forge' || '' }} ${{ inputs.neoforge && 'neoforge' || '' }}
+          SITES: ${{ inputs.sites }}
+          GITHUB_RELEASE: ${{ inputs.github_release }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+
+  publish:
+    name: ${{ matrix.minecraft }} ${{ matrix.loader }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.minecraft }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      # Gradle runs on Java 21 for both versions; 1.20.1 compiles for Java 17 through a Gradle toolchain.
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build and publish to ${{ matrix.tasks }}
+        run: |
+          tasks=(":$LOADER:build")
+          for site in $SITES; do
+            tasks+=(":$LOADER:$site")
+          done
+          ./gradlew "${tasks[@]}" "-Pcurseforge_project_id=$CURSEFORGE_PROJECT_ID" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID"
+        env:
+          LOADER: ${{ matrix.loader }}
+          SITES: ${{ matrix.tasks }}
+          CURSEFORGE_PROJECT_ID: ${{ matrix.curseforge_id }}
+          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      - name: Update the Modrinth description
+        if: matrix.sync_page && inputs.modrinth_page
+        run: ./gradlew ":$LOADER:modrinthSyncBody" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID"
+        env:
+          LOADER: ${{ matrix.loader }}
+          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.minecraft }}-${{ matrix.loader }}
+          path: |
+            ${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*.jar
+            !${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-sources.jar
+          if-no-files-found: error
+
+  github-release:
+    name: GitHub release ${{ matrix.version }}
+    needs: [plan, publish]
+    if: needs.plan.outputs.has_releases == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.releases) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Download jars
+        uses: actions/download-artifact@v4
+        with:
+          pattern: jar-${{ matrix.minecraft }}-*
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        run: |
+          tag="v$VERSION"
+          awk -v heading="## $VERSION" '
+            { line = $0; sub(/[[:space:]]+$/, "", line) }
+            line == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" dist/*.jar --clobber
+          else
+            gh release create "$tag" dist/*.jar --target "$GITHUB_SHA" \
+              --title "More Interactions $VERSION for Minecraft $MINECRAFT" --notes-file notes.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ matrix.version }}
+          MINECRAFT: ${{ matrix.minecraft }}

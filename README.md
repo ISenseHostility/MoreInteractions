@@ -1,0 +1,225 @@
+<div align="center">
+
+<img src="branding/banner.png" alt="More Interactions" width="100%">
+
+[![Minecraft 1.20.1 | 1.21.1](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1-a8e05a?style=for-the-badge&labelColor=24160f)](#installation)
+[![Fabric | Forge | NeoForge](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-ffd453?style=for-the-badge&labelColor=24160f)](#installation)
+[![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/MoreInteractions?style=for-the-badge&label=Release&labelColor=24160f&color=f9a26c)](https://github.com/ISenseHostility/MoreInteractions/tags)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-f9a26c?style=for-the-badge&labelColor=24160f)](LICENSE)
+
+<a href="https://www.curseforge.com/minecraft/mc-mods/more_interactions"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
+<a href="https://modrinth.com/mod/more-interactions"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
+<br>
+<a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
+<a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
+<a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
+
+[Features](#features) · [Installation](#installation) · [Configuration](#configuration) · [Tags](#tags--datapacks) · [FAQ](#faq) · [Building](#building-from-source) · [Support](#support)
+
+</div>
+
+<a name="about"></a>
+<img src="branding/headers/about.png" alt="About" width="100%">
+
+**More Interactions** adds a handful of small, vanilla-style interactions to Minecraft. Things you'd expect to work, or that maybe shouldn't, but now do: shear a sheep with your sword, pluck a feather off a chicken, crack stone bricks with a pickaxe, and think twice before eating raw meat, punching a cactus or rowing over a squid.
+
+No new blocks or items, nothing to craft or learn. Every interaction can be switched off on its own, and the tags let datapacks and modpacks decide which swords, shears, pickaxes, foods and mobs take part.
+
+<a name="features"></a>
+<img src="branding/headers/features.png" alt="Features" width="100%">
+
+<table>
+<tr>
+<td width="72"><img src="branding/features/sword-shearing.png" alt="" width="64"></td>
+<td><b>Shear sheep with a sword.</b> Right-click a sheep with a sword and it drops its wool, like with shears. It works, but the sheep takes a little damage, and the sword some durability.</td>
+</tr>
+<tr>
+<td><img src="branding/features/feather-plucking.png" alt="" width="64"></td>
+<td><b>Pluck feathers.</b> Right-click a chicken with shears to pluck a feather off it. The chicken doesn't enjoy it either.</td>
+</tr>
+<tr>
+<td><img src="branding/features/food-poisoning.png" alt="" width="64"></td>
+<td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite, and how bad it gets follows the difficulty.</td>
+</tr>
+<tr>
+<td><img src="branding/features/squids.png" alt="" width="64"></td>
+<td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful.</td>
+</tr>
+<tr>
+<td><img src="branding/features/touch-fire.png" alt="" width="64"></td>
+<td><b>Fire is hot.</b> Punch fire (or soul fire) with your bare hand and you catch fire yourself.</td>
+</tr>
+<tr>
+<td><img src="branding/features/touch-cactus.png" alt="" width="64"></td>
+<td><b>Cacti are prickly.</b> Punching a cactus with your bare hand hurts.</td>
+</tr>
+<tr>
+<td><img src="branding/features/broken-tool-drops.png" alt="" width="64"></td>
+<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot.</td>
+</tr>
+<tr>
+<td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
+<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable.</td>
+</tr>
+</table>
+
+The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand.
+
+<a name="installation"></a>
+<img src="branding/headers/installation.png" alt="Installation" width="100%">
+
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) or [Modrinth](https://modrinth.com/mod/more-interactions) and put it in your `mods` folder together with its dependencies:
+
+| Minecraft | Loader | Also needs |
+| --- | --- | --- |
+| 1.21.1 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 1.21.1 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| 1.20.1 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 1.20.1 | [Forge](https://files.minecraftforge.net/) (the same jar also runs on NeoForge 47.1) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+
+For multiplayer, install it on the server and on every client.
+
+<a name="configuration"></a>
+<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+
+The config file is created the first time you start the game, at `config/more_interactions-common.toml`. Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
+
+```toml
+[shearWithSword]
+enabled = true
+damage = 1.0
+
+[crackBricks]
+enabled = true
+bricks = [
+    "minecraft:stone_bricks -> minecraft:cracked_stone_bricks",
+    "minecraft:nether_bricks -> minecraft:cracked_nether_bricks",
+    # ...
+]
+```
+
+| Section | Option | Default | What it does |
+| --- | --- | --- | --- |
+| `shearWithSword` | `enabled` | `true` | Swords shear sheep. |
+| | `damage` | `1.0` | Damage done to the sheep. |
+| `pluckFeathers` | `enabled` | `true` | Shears pluck feathers from chickens. |
+| | `damage` | `1.0` | Damage done to the chicken. |
+| `foodPoisoning` | `enabled` | `true` | Raw food can give you food poisoning. |
+| | `chance` | `50` | Chance per bite, in percent. |
+| | `durationSeconds` | `20` | How long it lasts. |
+| | `severity` | `AUTO` | `WEAK`, `MILD` or `SEVERE` (Hunger I, II or III). `AUTO` follows the difficulty: none on Peaceful, then weak, mild and severe on Easy, Normal and Hard. |
+| `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles. |
+| | `attackBoats` | `true` | Squids attack the boats of players sailing over them. |
+| | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
+| `touchFire` | `enabled` | `true` | Punching fire sets you on fire. |
+| | `burnSeconds` | `4` | How long you burn. |
+| `touchCactus` | `enabled` | `true` | Punching a cactus hurts. |
+| | `damage` | `2.0` | How much. |
+| `brokenToolDrops` | `enabled` | `true` | Broken tools drop a piece of their material. |
+| `crackBricks` | `enabled` | `true` | Pickaxes crack bricks. |
+| | `bricks` | the vanilla bricks | What can be cracked, as `"<block> -> <cracked block>"`. Invalid entries are skipped with a warning in the log. |
+
+On a server, the settings for the click interactions (`shearWithSword`, `pluckFeathers` and `crackBricks`) are sent to every player who joins, so everyone plays by the server's rules.
+
+> [!NOTE]
+> Coming from version 4.0.0 or older? The config file changed. Your old settings aren't carried over, so take a look at the new file.
+
+<a name="tags--datapacks"></a>
+<img src="branding/headers/datapacks.png" alt="Tags & datapacks" width="100%">
+
+Which items and mobs take part is decided by tags, so a datapack or modpack can add (or, with `"replace": true`, take away) anything:
+
+| Tag | Type | What it's for | Contains |
+| --- | --- | --- | --- |
+| `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
+| `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
+| `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
+| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod and salmon (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1) |
+| `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
+| `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
+
+The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on 1.20.1, and in `tags/item/` and `tags/entity_type/` on 1.21.1. To let a modded sword shear sheep on 1.21.1, for example:
+
+```json
+// data/more_interactions/tags/item/is_sword.json
+{
+  "replace": false,
+  "values": ["examplemod:ruby_sword"]
+}
+```
+
+Swords, shears and pickaxes from other mods that extend the vanilla item classes are recognised even without the tags. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+
+<a name="compatibility"></a>
+<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+
+- **Modded tools and mobs:** see [Tags & datapacks](#tags--datapacks).
+- **Other squid mods:** More Interactions adds its hunting behaviour next to the squid's own, so behaviour from vanilla and other mods stays in place.
+- **Existing worlds:** nothing is added to the world, so the mod can be added to or removed from a world at any time.
+
+Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/MoreInteractions/issues).
+
+<a name="faq"></a>
+<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+
+**Can I turn off a single interaction?**
+Yes, every interaction has its own `enabled` setting (for squids: `attackBabyTurtles` and `attackBoats`).
+
+**Squids keep breaking my boat!**
+Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
+
+**Does food poisoning happen in creative mode?**
+No. It also never happens on Peaceful with the default `AUTO` severity.
+
+**Can I make other blocks crackable?**
+Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. The block's other properties (like which way stairs face) are kept.
+
+<a name="building-from-source"></a>
+<img src="branding/headers/building.png" alt="Building from source" width="100%">
+
+Each Minecraft version is its own Gradle project in this repository. Both need JDK 21 to run Gradle. The 1.20.1 project still compiles for Java 17: Gradle uses a JDK 17 it finds on your machine, or downloads one.
+
+```bash
+git clone https://github.com/ISenseHostility/MoreInteractions.git
+cd MoreInteractions/1.21.1
+./gradlew build
+```
+
+The jars end up in `fabric/build/libs`, `forge/build/libs` and (1.21.1 only) `neoforge/build/libs`.
+
+**Releasing**
+
+Releases go to CurseForge and Modrinth through the [publish-release](.github/workflows/publish-release.yml) workflow:
+
+1. One-time setup: add the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and the project ids as the `CURSEFORGE_PROJECT_ID` and `MODRINTH_PROJECT_ID` repository variables (or as `curseforge_project_id` and `modrinth_project_id` in each `gradle.properties`).
+2. Raise `version` in `1.20.1/gradle.properties` and/or `1.21.1/gradle.properties`, and add a `## <version>` section with the notes to [CHANGELOG.md](CHANGELOG.md).
+3. Run **publish-release** from the Actions tab. It checks everything first, then builds and uploads every loader, updates the Modrinth description from [modpage.md](modpage.md), and tags the commit with a GitHub release holding the jars.
+
+To publish locally instead, set the two tokens as environment variables and run `./gradlew :fabric:curseforge :fabric:modrinth` (or `forge`, `neoforge`) in a version folder.
+
+**Project layout**
+
+| Path | What's in it |
+| --- | --- |
+| [`1.20.1/`](1.20.1) | Minecraft 1.20.1: `common`, `fabric` and `forge` |
+| [`1.21.1/`](1.21.1) | Minecraft 1.21.1: `common`, `fabric`, `forge` and `neoforge` |
+| `*/common/` | All the gameplay code, the config, the tags and the shared squid mixin |
+| `*/fabric/`, `*/forge/`, `*/neoforge/` | Entrypoints that hand each loader's events to the common code |
+| [`branding/`](branding) | Logo, icon, banner, headers, feature tiles and badges, drawn in code ([how to render them](branding/README.md)) |
+| [`.github/workflows/`](.github/workflows) | Builds every pull request, and publishes releases to CurseForge and Modrinth |
+| [`CHANGELOG.md`](CHANGELOG.md), [`modpage.md`](modpage.md), [`curseforge.html`](curseforge.html) | Release notes and the mod pages for Modrinth and CurseForge |
+
+<a name="changelog"></a>
+<img src="branding/headers/changelog.png" alt="Changelog" width="100%">
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in every version.
+
+<a name="support"></a>
+<img src="branding/headers/support.png" alt="Support" width="100%">
+
+Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/MoreInteractions/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+
+More Interactions is © ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
+
+<img src="branding/footer.png" alt="Have fun out there!" width="100%">

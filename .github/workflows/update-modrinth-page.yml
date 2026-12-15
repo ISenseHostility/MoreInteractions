@@ -1,0 +1,42 @@
+name: update-modrinth-page
+# Replaces the Modrinth project description with modpage.md, without publishing a release.
+# CurseForge has no API for this: paste curseforge.html into the project's description editor (HTML mode) instead.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: '1.21.1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Update the Modrinth description
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::The MODRINTH_TOKEN secret is not set."
+            exit 1
+          fi
+          args=()
+          if [ -n "$MODRINTH_PROJECT_ID" ]; then
+            args+=("-Pmodrinth_project_id=$MODRINTH_PROJECT_ID")
+          elif ! grep -Eq '^modrinth_project_id[[:space:]]*=[[:space:]]*[^[:space:]]' gradle.properties; then
+            echo "::error::No Modrinth project id. Set the MODRINTH_PROJECT_ID repository variable or modrinth_project_id in 1.21.1/gradle.properties."
+            exit 1
+          fi
+          ./gradlew :neoforge:modrinthSyncBody "${args[@]}"
+        env:
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
