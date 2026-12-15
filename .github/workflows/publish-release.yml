@@ -4,7 +4,8 @@ name: publish-release
 #
 # Before the first run, set up (Settings > Secrets and variables > Actions):
 #   secrets    CURSEFORGE_TOKEN   https://legacy.curseforge.com/account/api-tokens
-#              MODRINTH_TOKEN     https://modrinth.com/settings/pats (scopes: create versions, write projects)
+#              MODRINTH_TOKEN     https://modrinth.com/settings/pats (scopes: Create versions, and Write projects
+#                                 to update the description)
 #   variables  CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID
 #              (or put the ids in curseforge_project_id / modrinth_project_id in each gradle.properties)
 #
@@ -130,13 +131,6 @@ jobs:
           MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-      - name: Update the Modrinth description
-        if: matrix.sync_page && inputs.modrinth_page
-        run: ./gradlew ":$LOADER:modrinthSyncBody" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID"
-        env:
-          LOADER: ${{ matrix.loader }}
-          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
@@ -145,6 +139,20 @@ jobs:
             ${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*.jar
             !${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-sources.jar
           if-no-files-found: error
+      # The files are already up at this point, so a failed description update only warns:
+      # it must not stop the GitHub release, and re-running this job would upload the files again.
+      - name: Update the Modrinth description
+        if: matrix.sync_page && inputs.modrinth_page
+        continue-on-error: true
+        run: |
+          ./gradlew ":$LOADER:modrinthSyncBody" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID" || {
+            echo "::warning::Couldn't update the Modrinth description. The MODRINTH_TOKEN needs the 'Write projects' scope. Run the update-modrinth-page workflow once that's fixed."
+            exit 1
+          }
+        env:
+          LOADER: ${{ matrix.loader }}
+          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
 
   github-release:
     name: GitHub release ${{ matrix.version }}

@@ -39,7 +39,10 @@ jobs:
             echo "::error::No Modrinth project id. Set the MODRINTH_PROJECT_ID repository variable or modrinth_project_id in 1.21.1/gradle.properties."
             exit 1
           fi
-          ./gradlew :neoforge:modrinthSyncBody "${args[@]}"
+          ./gradlew :neoforge:modrinthSyncBody "${args[@]}" || {
+            echo "::error::Couldn't update the Modrinth description. Check that the MODRINTH_TOKEN has the 'Write projects' scope."
+            exit 1
+          }
         env:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
