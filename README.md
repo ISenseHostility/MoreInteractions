@@ -8,7 +8,7 @@
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-f9a26c?style=for-the-badge&labelColor=24160f)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/more_interactions"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
-<a href="https://modrinth.com/mod/more-interactions"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
+<a href="https://modrinth.com/mod/6CfhR7Up"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
 <br>
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
@@ -69,7 +69,7 @@ The interactions use tool durability the vanilla way (Unbreaking applies, nothin
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
 
-Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) or [Modrinth](https://modrinth.com/mod/more-interactions) and put it in your `mods` folder together with its dependencies:
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) or [Modrinth](https://modrinth.com/mod/6CfhR7Up) and put it in your `mods` folder together with its dependencies:
 
 | Minecraft | Loader | Also needs |
 | --- | --- | --- |
