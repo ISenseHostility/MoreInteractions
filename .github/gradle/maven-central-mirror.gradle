@@ -1,0 +1,32 @@
+// Gradle init script for GitHub Actions: download Maven Central artifacts from Google's mirror of it.
+//
+// Maven Central often answers GitHub's shared runners with HTTP 429 (Too Many Requests), and the
+// Gradle cache is only saved on the default branch, so other branches download everything again.
+// The workflows copy this file to ~/.gradle/init.d/; local builds don't use it.
+
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def redirect = { RepositoryHandler repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        def url = repo.url.toString()
+        if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+            repo.url = mirror
+        }
+    }
+}
+
+beforeSettings { settings ->
+    // Runs before settings.gradle, so the mirror comes first among the plugin repositories: the
+    // Gradle Plugin Portal forwards plugin dependencies (like gson) to Maven Central itself.
+    settings.pluginManagement.repositories.maven {
+        name = 'MavenCentralMirror'
+        url = mirror
+    }
+    redirect(settings.pluginManagement.repositories)
+    redirect(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+    redirect(buildscript.repositories)
+    redirect(repositories)
+}

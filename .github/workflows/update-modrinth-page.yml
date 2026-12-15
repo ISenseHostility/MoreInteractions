@@ -23,6 +23,9 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Download from a Maven Central mirror
+        working-directory: .
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       - name: Update the Modrinth description
         run: |
           if [ -z "$MODRINTH_TOKEN" ]; then

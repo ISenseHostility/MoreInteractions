@@ -102,7 +102,10 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      # Maven Central sometimes rate-limits GitHub's runners (HTTP 429), so a failed build is tried once more.
+      - name: Download from a Maven Central mirror
+        working-directory: .
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      # A failed build is tried once more, in case a download failed.
       # Uploads are never retried, so a file can't end up on a site twice.
       - name: Build
         run: |
