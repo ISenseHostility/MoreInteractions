@@ -4,7 +4,7 @@
 # Reads (all from the environment):
 #   MINECRAFT        "all" or one Minecraft version folder, e.g. "1.21.1"
 #   LOADERS          the loaders to publish, space separated, e.g. "fabric forge neoforge"
-#   SITES            "curseforge and modrinth", "curseforge" or "modrinth"
+#   SITES            "curseforge and modrinth", "curseforge", "modrinth", or "GitHub release only (no uploads)"
 #   GITHUB_RELEASE   "true" to tag the commit and make a GitHub release
 #   CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID   repository variables; override gradle.properties
 #   CURSEFORGE_TOKEN, MODRINTH_TOKEN             repository secrets; only checked for being set
@@ -77,6 +77,10 @@ for mc in "${versions[@]}"; do
 
     # A full release of a version that was already released would upload the same files again.
     # Publishing to one site is allowed, to retry an upload that failed.
+    if [[ -z "$tasks" && "$GITHUB_RELEASE" != true ]]; then
+        fail "Nothing to do: pick a site to publish to, or turn on the GitHub release."
+    fi
+
     if [[ "$SITES" == 'curseforge and modrinth' ]] && git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null 2>&1; then
         fail "$mc: v$version is already released. Raise the version in $props (and add it to CHANGELOG.md), or publish to one site to retry a failed upload."
     fi
@@ -115,7 +119,7 @@ matrix=$(jq -c '{include: .}' <<< "$entries")
 releases=$(jq -c '{include: .}' <<< "$releases")
 
 echo "Publishing:"
-jq -r '.include[] | "  Minecraft \(.minecraft), \(.loader) \(.version) -> \(.tasks)"' <<< "$matrix"
+jq -r '.include[] | "  Minecraft \(.minecraft), \(.loader) \(.version) -> \(if .tasks == "" then "build only" else .tasks end)"' <<< "$matrix"
 
 {
     echo "matrix=$matrix"

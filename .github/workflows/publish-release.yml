@@ -35,12 +35,13 @@ on:
         type: boolean
         default: true
       sites:
-        description: 'Publish to (pick one site to retry a failed upload)'
+        description: 'Publish to (pick one site to retry a failed upload, or only make the GitHub release)'
         type: choice
         options:
           - curseforge and modrinth
           - curseforge
           - modrinth
+          - GitHub release only (no uploads)
         default: curseforge and modrinth
       modrinth_page:
         description: 'Update the Modrinth description from modpage.md'
@@ -118,6 +119,7 @@ jobs:
         env:
           LOADER: ${{ matrix.loader }}
       - name: Publish to ${{ matrix.tasks }}
+        if: matrix.tasks != ''
         run: |
           tasks=()
           for site in $SITES; do
