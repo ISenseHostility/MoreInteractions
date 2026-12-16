@@ -2,7 +2,7 @@
 
 <img src="branding/banner.png" alt="More Interactions" width="100%">
 
-[![Minecraft 1.20.1 | 1.21.1](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1-a8e05a?style=for-the-badge&labelColor=24160f)](#installation)
+[![Minecraft 1.20.1 | 1.21.1 | 26.1–26.4](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1%20%7C%2026.1%E2%80%9326.4-a8e05a?style=for-the-badge&labelColor=24160f)](#installation)
 [![Fabric | Forge | NeoForge](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-ffd453?style=for-the-badge&labelColor=24160f)](#installation)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/MoreInteractions?style=for-the-badge&label=Release&labelColor=24160f&color=f9a26c)](https://github.com/ISenseHostility/MoreInteractions/tags)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-f9a26c?style=for-the-badge&labelColor=24160f)](LICENSE)
@@ -56,7 +56,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/broken-tool-drops.png" alt="" width="64"></td>
-<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot.</td>
+<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod.</td>
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
@@ -73,17 +73,25 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 | Minecraft | Loader | Also needs |
 | --- | --- | --- |
+| 26.4 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.4 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| 26.3 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.3 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| 26.2 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.2 | [NeoForge](https://neoforged.net/) (no Forge version: Balm has none for 26.2) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| 26.1, 26.1.1, 26.1.2 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.1, 26.1.1, 26.1.2 | [NeoForge](https://neoforged.net/), or [Forge](https://files.minecraftforge.net/) on 26.1.1 and 26.1.2 (Balm doesn't start on Forge for 26.1) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | 1.21.1 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
 | 1.21.1 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | 1.20.1 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
 | 1.20.1 | [Forge](https://files.minecraftforge.net/) (the same jar also runs on NeoForge 47.1) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 
-For multiplayer, install it on the server and on every client.
+For multiplayer, install it on the server and on every client. Minecraft 26.1 and later need Java 25, like the game itself.
 
 <a name="configuration"></a>
 <img src="branding/headers/configuration.png" alt="Configuration" width="100%">
 
-The config file is created the first time you start the game, at `config/more_interactions-common.toml`. Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
+The config file is created the first time you start the game, at `config/more_interactions-common.toml` (on NeoForge for Minecraft 26.3 and later: `config/more_interactions-local.toml`, as NeoForge now calls these configs "local"). Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
 
 ```toml
 [shearWithSword]
@@ -135,11 +143,11 @@ Which items and mobs take part is decided by tags, so a datapack or modpack can 
 | `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
 | `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
 | `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
-| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod and salmon (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1) |
+| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod and salmon (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
 
-The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on 1.20.1, and in `tags/item/` and `tags/entity_type/` on 1.21.1. To let a modded sword shear sheep on 1.21.1, for example:
+The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on 1.20.1, and in `tags/item/` and `tags/entity_type/` on 1.21.1 and later. To let a modded sword shear sheep on 1.21.1 or later, for example:
 
 ```json
 // data/more_interactions/tags/item/is_sword.json
@@ -149,7 +157,7 @@ The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on
 }
 ```
 
-Swords, shears and pickaxes from other mods that extend the vanilla item classes are recognised even without the tags. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
@@ -178,22 +186,32 @@ Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to
 <a name="building-from-source"></a>
 <img src="branding/headers/building.png" alt="Building from source" width="100%">
 
-Each Minecraft version is its own Gradle project in this repository. Both need JDK 21 to run Gradle. The 1.20.1 project still compiles for Java 17: Gradle uses a JDK 17 it finds on your machine, or downloads one.
+Each Minecraft version is its own Gradle project in this repository. 1.20.1 and 1.21.1 need JDK 21 to run Gradle; the 1.20.1 project still compiles for Java 17, with a JDK 17 Gradle finds on your machine or downloads. The 26.x projects (one per drop, each also covering its hotfixes) need JDK 25, and run Gradle 9.9 through the wrapper.
 
 ```bash
 git clone https://github.com/ISenseHostility/MoreInteractions.git
-cd MoreInteractions/1.21.1
+cd MoreInteractions/26.4
 ./gradlew build
 ```
 
-The jars end up in `fabric/build/libs`, `forge/build/libs` and (1.21.1 only) `neoforge/build/libs`.
+The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs` (as far as the version has that loader: 1.20.1 has no NeoForge, 26.2 no Forge).
+
+**Smoke tests**
+
+The 26.x projects can test themselves on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, breaks worn tools, punches a cactus and fire, eats raw beef and lets squids hunt a baby turtle and a sailor's boat, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (Java 25, needs internet access):
+
+```bash
+.github/scripts/run-smoketest.sh 26.4 neoforge
+```
+
+The script takes the loader, Balm and Fabric API versions from the project's `gradle.properties`; `MINECRAFT`, `LOADER_VERSION`, `BALM_VERSION` and `FABRIC_API_VERSION` override them, for example to test an older hotfix. The [smoketest](.github/workflows/smoketest.yml) workflow runs it for every version and loader.
 
 **Releasing**
 
 Releases go to CurseForge and Modrinth through the [publish-release](.github/workflows/publish-release.yml) workflow:
 
 1. One-time setup: add the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and the project ids as the `CURSEFORGE_PROJECT_ID` and `MODRINTH_PROJECT_ID` repository variables (or as `curseforge_project_id` and `modrinth_project_id` in each `gradle.properties`).
-2. Raise `version` in `1.20.1/gradle.properties` and/or `1.21.1/gradle.properties`, and add a `## <version>` section with the notes to [CHANGELOG.md](CHANGELOG.md).
+2. Raise `version` in the `gradle.properties` of each Minecraft version to release (`1.20.1/`, `1.21.1/`, `26.1/` ...), and add a `## <version>` section with the notes to [CHANGELOG.md](CHANGELOG.md).
 3. Run **publish-release** from the Actions tab. It checks everything first, then builds and uploads every loader, updates the Modrinth description from [modpage.md](modpage.md), and tags the commit with a GitHub release holding the jars.
 
 To publish locally instead, set the two tokens as environment variables and run `./gradlew :fabric:curseforge :fabric:modrinth` (or `forge`, `neoforge`) in a version folder.
@@ -204,10 +222,12 @@ To publish locally instead, set the two tokens as environment variables and run 
 | --- | --- |
 | [`1.20.1/`](1.20.1) | Minecraft 1.20.1: `common`, `fabric` and `forge` |
 | [`1.21.1/`](1.21.1) | Minecraft 1.21.1: `common`, `fabric`, `forge` and `neoforge` |
-| `*/common/` | All the gameplay code, the config, the tags and the shared squid mixin |
+| [`26.1/`](26.1), [`26.3/`](26.3), [`26.4/`](26.4) | Minecraft 26.1 (and 26.1.1, 26.1.2), 26.3 and 26.4: `common`, `fabric`, `forge` and `neoforge` |
+| [`26.2/`](26.2) | Minecraft 26.2: `common`, `fabric` and `neoforge` |
+| `*/common/` | All the gameplay code, the config, the tags and the shared mixins (26.x: also the smoke test, in `src/smoketest`) |
 | `*/fabric/`, `*/forge/`, `*/neoforge/` | Entrypoints that hand each loader's events to the common code |
 | [`branding/`](branding) | Logo, icon, banner, headers, feature tiles and badges, drawn in code ([how to render them](branding/README.md)) |
-| [`.github/workflows/`](.github/workflows) | Builds every pull request, and publishes releases to CurseForge and Modrinth |
+| [`.github/workflows/`](.github/workflows) | Builds every pull request, runs the smoke tests, and publishes releases to CurseForge and Modrinth |
 | [`CHANGELOG.md`](CHANGELOG.md), [`modpage.md`](modpage.md), [`curseforge.html`](curseforge.html) | Release notes and the mod pages for Modrinth and CurseForge |
 
 <a name="changelog"></a>

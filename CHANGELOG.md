@@ -2,6 +2,32 @@
 
 ---
 
+## 26.4.0
+
+- ⬆️ Ported to Minecraft 26.4, for Fabric, Forge and NeoForge.
+- ⚙️ On NeoForge the config file is `config/more_interactions-local.toml`, as NeoForge calls these configs "local" now.
+- Also has everything from 26.1.0 (see its changelog).
+
+## 26.3.0
+
+- ⬆️ Ported to Minecraft 26.3, for Fabric, Forge and NeoForge.
+- ⚙️ On NeoForge the config file is `config/more_interactions-local.toml`, as NeoForge calls these configs "local" from 26.3 on. Forge and Fabric keep `more_interactions-common.toml`.
+- Also has everything from 26.1.0 (see its changelog).
+
+## 26.2.0
+
+- ⬆️ Ported to Minecraft 26.2, for Fabric and NeoForge. There's no Forge version, because Balm has none for 26.2.
+- Also has everything from 26.1.0 (see its changelog).
+
+## 26.1.0
+
+Versions for Minecraft 26.x follow its numbering: 26.1.x is for Minecraft 26.1 and its hotfixes (26.1.1 and 26.1.2), 26.2.x for 26.2, and so on.
+
+- ⬆️ Ported to Minecraft 26.1, 26.1.1 and 26.1.2 (one jar for all three) for Fabric and NeoForge, and for Forge on 26.1.1 and 26.1.2: Balm doesn't start on Forge for 26.1. Like Minecraft 26.1, it needs Java 25.
+- 🪓 Broken tools drop the material they're repaired with, so copper tools now leave a copper ingot, spears their material, and a broken mace a breeze rod.
+- 🏷️ Modded swords and pickaxes in the vanilla `minecraft:swords` and `minecraft:pickaxes` tags shear sheep and crack bricks without being added to this mod's tags.
+- Also has everything from 21.1.0 (see its changelog).
+
 ## 21.1.0
 
 - ⬆️ Ported to Minecraft 1.21.1.

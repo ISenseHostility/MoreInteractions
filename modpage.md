@@ -24,21 +24,21 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 | <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/squids.png" alt="" width="64"> | **Hungry squids.** Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/touch-fire.png" alt="" width="64"> | **Fire is hot.** Punch fire (or soul fire) with your bare hand and you catch fire yourself. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/touch-cactus.png" alt="" width="64"> | **Cacti are prickly.** Punching a cactus with your bare hand hurts. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/broken-tool-drops.png" alt="" width="64"> | **Broken tools leave something behind.** When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/broken-tool-drops.png" alt="" width="64"> | **Broken tools leave something behind.** When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/features/crack-bricks.png" alt="" width="64"> | **Crack bricks.** Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. |
 
 The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand.
 
 ![Installation](https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/installation.png)
 
-1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for Minecraft 1.20.1 or 1.21.1. (On 1.20.1, the Forge version also runs on NeoForge.)
+1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for Minecraft 1.20.1, 1.21.1, 26.1 (and 26.1.1, 26.1.2), 26.2, 26.3 or 26.4. On 1.20.1 the Forge version also runs on NeoForge. There's no Forge version for 26.2, and on 26.1 Forge only works from 26.1.1: Balm doesn't run there. Minecraft 26.1 and later need Java 25.
 2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
 3. Put More Interactions and its dependencies in your `mods` folder.
 4. Playing multiplayer? Install it on the server and on every client.
 
 ![Configuration](https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/configuration.png)
 
-The config file is created the first time you start the game, at `config/more_interactions-common.toml`. Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
+The config file is created the first time you start the game, at `config/more_interactions-common.toml` (on NeoForge for 26.3 and later: `config/more_interactions-local.toml`). Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
 
 | Section | Option | Default | What it does |
 | --- | --- | --- | --- |
