@@ -1,0 +1,60 @@
+name: smoketest
+# Starts a real dedicated server for each Minecraft version and loader, with a build of the mod that
+# tests its interactions in a flat world (see .github/scripts/run-smoketest.sh). Only the 26.x
+# versions have a smoke test. The servers download Minecraft from Mojang, which means accepting
+# the Minecraft EULA (https://aka.ms/MinecraftEULA).
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: 'Minecraft version'
+        type: choice
+        options:
+          - all
+          - '26.4'
+          - '26.3'
+          - '26.2'
+          - '26.1'
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  smoketest:
+    name: ${{ matrix.minecraft }} ${{ matrix.loader }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ${{ fromJson(inputs.minecraft == 'all' && '["26.1", "26.2", "26.3", "26.4"]' || format('["{0}"]', inputs.minecraft)) }}
+        # Versions without a loader (26.2 has no Forge) pass straight away.
+        loader: [fabric, forge, neoforge]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Download from a Maven Central mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      - name: Run the smoke test
+        run: .github/scripts/run-smoketest.sh "$MINECRAFT_FOLDER" "$LOADER"
+        env:
+          MINECRAFT_FOLDER: ${{ matrix.minecraft }}
+          LOADER: ${{ matrix.loader }}
+      - name: Upload the server logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoketest-logs-${{ matrix.minecraft }}-${{ matrix.loader }}
+          path: |
+            .smoketest/*/logs/
+            .smoketest/*/console.log
+            .smoketest/*/install.log
+          if-no-files-found: ignore
+          retention-days: 7

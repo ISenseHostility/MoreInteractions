@@ -1,5 +1,5 @@
 name: publish-release
-# Publishes the versions in 1.20.1/gradle.properties and 1.21.1/gradle.properties to
+# Publishes the versions in <minecraft>/gradle.properties (1.20.1, 1.21.1, 26.1, 26.2, 26.3, 26.4) to
 # CurseForge and Modrinth, then tags the commit and makes a GitHub release with the jars.
 #
 # Before the first run, set up (Settings > Secrets and variables > Actions):
@@ -19,6 +19,10 @@ on:
         type: choice
         options:
           - all
+          - '26.4'
+          - '26.3'
+          - '26.2'
+          - '26.1'
           - '1.21.1'
           - '1.20.1'
         default: all
@@ -27,11 +31,11 @@ on:
         type: boolean
         default: true
       forge:
-        description: 'Forge (on 1.20.1 also listed for NeoForge)'
+        description: 'Forge (on 1.20.1 also listed for NeoForge; none for 26.2)'
         type: boolean
         default: true
       neoforge:
-        description: 'NeoForge (1.21.1)'
+        description: 'NeoForge (1.21.1 and later)'
         type: boolean
         default: true
       sites:
@@ -96,12 +100,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      # Gradle runs on Java 21 for both versions; 1.20.1 compiles for Java 17 through a Gradle toolchain.
+      # Gradle runs on Java 21 for 1.20.1 and 1.21.1 (1.20.1 compiles for Java 17 through a Gradle
+      # toolchain), and on Java 25 for Minecraft 26.1 and later.
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ startsWith(matrix.minecraft, '1.') && '21' || '25' }}
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Download from a Maven Central mirror

@@ -1,0 +1,62 @@
+plugins {
+    id 'multiloader-common'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    compileOnly(project(':common')) {
+        capabilities {
+            requireCapability "$group:${mod_id.replace('_', '-')}"
+        }
+    }
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+// Smoke test builds: `./gradlew build -Psmoketest` adds a self-test (common/src/smoketest) that runs on a
+// dedicated server, logs a PASS or FAIL line per interaction, and stops the server. See SmokeTest.java.
+// These jars are named *-smoketest.jar and can't be published.
+if (providers.gradleProperty('smoketest').isPresent()) {
+    tasks.named('compileJava', JavaCompile) {
+        source(rootProject.file('common/src/smoketest/java'))
+    }
+    processResources {
+        inputs.property('smoketest', true)
+        filesMatching("${mod_id}.mixins.json") {
+            filter { String line -> line.trim() == '"SquidMixin"' ? line + ",\n    \"SmokeTestMixin\"" : line }
+        }
+    }
+    tasks.named('jar', Jar) {
+        archiveClassifier = 'smoketest'
+    }
+    tasks.matching { it.name in ['curseforge', 'modrinth', 'modrinthSyncBody'] }.configureEach {
+        doFirst {
+            throw new GradleException('This is a smoke test build (-Psmoketest). Build without it to publish.')
+        }
+    }
+}

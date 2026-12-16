@@ -129,3 +129,6 @@ bin/
 
 # Branding renderer dependencies
 node_modules/
+
+# Servers of the smoke test (.github/scripts/run-smoketest.sh)
+.smoketest/

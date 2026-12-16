@@ -1,0 +1,81 @@
+// Publishing to CurseForge and Modrinth, shared by every loader project.
+//
+// A loader project sets these before applying this file:
+//   publishLoaderName  the loader's display name, e.g. 'Fabric'
+//   publishLoaders     Modrinth loader ids, e.g. ['forge', 'neoforge']
+//   curseforgeLoaders  CurseForge loader names, e.g. ['Forge', 'NeoForge']
+//   publishJar         the task that builds the jar to upload
+//   requiredMods       slugs of required mods, the same on both sites
+//
+// The loader project also registers the 'curseforge' task (of type
+// net.darkhax.curseforgegradle.TaskPublishCurseForge): a script plugin like this one
+// can't see the plugin's classes, so this file only configures that task.
+//
+// The Minecraft versions come from minecraft_versions in gradle.properties, or from
+// <loader>_minecraft_versions (e.g. forge_minecraft_versions) where a loader supports fewer.
+//
+// Tokens come from the CURSEFORGE_TOKEN and MODRINTH_TOKEN environment variables
+// (or the curseforge.api_key / modrinth.token Gradle properties). A site is skipped
+// while its project id in gradle.properties is empty.
+
+// The notes for this version from CHANGELOG.md: the "## <version>" section, or the whole file if there is none.
+def changelogText = {
+    def file = repoFile('CHANGELOG.md')
+    if (!file.exists()) {
+        return ''
+    }
+    def text = file.getText('UTF-8')
+    def heading = '(?ms)^##\\s+' + java.util.regex.Pattern.quote(version.toString()) + '\\s*\n(.*?)(?=^##\\s|\\z)'
+    def matcher = text =~ heading
+    return matcher.find() ? matcher.group(1).trim() : text
+}
+
+def mcVersions = (findProperty("${publishLoaders[0]}_minecraft_versions") ?: minecraft_versions).split(',').collect { it.trim() }.findAll { it }
+def displayName = "${mod_name} v${version} ${publishLoaderName}"
+
+tasks.named('curseforge') {
+    dependsOn('build')
+    group = 'publishing'
+    description = "Publishes the ${publishLoaderName} build to CurseForge."
+
+    apiToken = findProperty('curseforge.api_key') ?: System.getenv('CURSEFORGE_TOKEN') ?: 'none'
+
+    def projectId = findProperty('curseforge_project_id')
+    onlyIf { projectId }
+    if (projectId) {
+        def mainFile = upload(projectId, publishJar.archiveFile.get().asFile)
+        mainFile.displayName = displayName
+        mainFile.changelog = changelogText()
+        mainFile.changelogType = 'markdown'
+        mainFile.releaseType = 'release'
+        mcVersions.each { mainFile.addGameVersion(it) }
+        curseforgeLoaders.each { mainFile.addModLoader(it) }
+        mainFile.addJavaVersion("Java ${java_version}")
+        findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
+        requiredMods.each { mainFile.addRequirement(it) }
+    }
+}
+
+modrinth {
+    token = findProperty('modrinth.token') ?: System.getenv('MODRINTH_TOKEN') ?: 'none'
+    projectId = findProperty('modrinth_project_id') ?: ''
+    versionName = displayName
+    versionNumber = "${version}+${publishLoaders[0]}-${minecraft_name}"
+    versionType = 'release'
+    uploadFile = publishJar
+    changelog = providers.provider { changelogText() }
+    gameVersions = mcVersions
+    loaders = publishLoaders
+    syncBodyFrom = providers.provider { repoFile('modpage.md').getText('UTF-8') }
+    dependencies {
+        requiredMods.each { required.project(it) }
+    }
+}
+
+tasks.named('modrinth') {
+    dependsOn('build')
+    onlyIf { findProperty('modrinth_project_id') }
+}
+tasks.named('modrinthSyncBody') {
+    onlyIf { findProperty('modrinth_project_id') }
+}

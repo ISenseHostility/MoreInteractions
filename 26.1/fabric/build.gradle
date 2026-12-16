@@ -1,0 +1,47 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+// Minecraft 26.1 and later run on Mojang's names: no mappings, no remapping and no mixin refmap.
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation("net.blay09.mods:balm-fabric:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+        // Balm lists JEI as a runtime dependency; this mod doesn't need it.
+        exclude group: 'mezz.jei'
+    }
+}
+
+loom {
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+ext {
+    publishLoaderName = 'Fabric'
+    publishLoaders = ['fabric']
+    curseforgeLoaders = ['Fabric']
+    publishJar = tasks.named('jar').get()
+    requiredMods = ['fabric-api', 'balm']
+}
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
+apply from: rootProject.file('publish.gradle')

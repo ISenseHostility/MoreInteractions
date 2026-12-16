@@ -1,0 +1,122 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+base {
+    archivesName = "${mod_id}-${project.name}-${minecraft_name}"
+    version = project.version
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version.toInteger()
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge'
+                url = 'https://repo.spongepowered.org/repository/maven-public'
+            }
+        }
+        filter { includeGroupAndSubgroups('org.spongepowered') }
+    }
+}
+
+// The shared README, changelog, mod page and license live in the repository root, one level up.
+ext.repoFile = { String name -> rootProject.file("../${name}") }
+
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$group:${mod_id.replace('_', '-')}-${project.name}:$version")
+        capability("$group:${mod_id.replace('_', '-')}:$version")
+    }
+    publishing.publications.configureEach {
+        suppressPomMetadataWarningsFor(variant)
+    }
+}
+
+sourcesJar {
+    from(repoFile('LICENSE')) {
+        rename { "${it}_${mod_name}" }
+    }
+}
+
+jar {
+    from(repoFile('LICENSE')) {
+        rename { "${it}_${mod_name}" }
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_name,
+                'Specification-Vendor'  : mod_author,
+                'Specification-Version' : project.jar.archiveVersion,
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_author,
+                'Built-On-Minecraft'    : minecraft_version,
+        ])
+    }
+}
+
+processResources {
+    def expandProps = [
+            'version'                       : version,
+            'group'                         : project.group, // Else we target the task's group.
+            'minecraft_version'             : minecraft_version,
+            'minecraft_version_range'       : minecraft_version_range,
+            'fabric_minecraft_version_range': fabric_minecraft_version_range,
+            'neoforge_version'              : neoforge_version,
+            'neoforge_version_range'        : neoforge_version_range,
+            'neoforge_loader_version_range' : neoforge_loader_version_range,
+            'fabric_version'                : fabric_version,
+            'fabric_loader_version'         : fabric_loader_version,
+            'mod_name'                      : mod_name,
+            'mod_main'                      : mod_name.split(/\s+/).collect { word -> word.capitalize() }.join(''),
+            'mod_author'                    : mod_author,
+            'mod_id'                        : mod_id,
+            'license'                       : license,
+            'description'                   : project.description,
+            'credits'                       : credits,
+            'java_version'                  : java_version,
+            'homepage'                      : homepage,
+            'issues'                        : issues,
+            'sources'                       : sources,
+            'balm_version_range'            : balm_version_range,
+            'minimum_balm_version'          : minimum_balm_version,
+    ]
+
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+        expand expandProps
+    }
+    inputs.properties(expandProps)
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            version = project.version + (!project.version.endsWith('SNAPSHOT') ? '+' + minecraft_name : '')
+            artifactId = "${mod_id.replace('_', '-')}-${project.name}"
+            from components.java
+        }
+    }
+    repositories {
+        def repoUrl = version.toString().endsWith('SNAPSHOT') ? findProperty('maven_snapshots') : findProperty('maven_releases')
+        if (repoUrl) {
+            maven {
+                url = uri(repoUrl)
+                name = 'maven'
+                credentials(PasswordCredentials)
+            }
+        }
+    }
+}

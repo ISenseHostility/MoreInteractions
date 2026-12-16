@@ -1,0 +1,32 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    // Vanilla Minecraft with official mappings, no loader: the common code may only use Minecraft, Balm and Mixin.
+    neoFormVersion = neo_form_version
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+dependencies {
+    compileOnly "org.spongepowered:mixin:${mixin_version}"
+    compileOnly "net.blay09.mods:balm-common:${balm_version}"
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}

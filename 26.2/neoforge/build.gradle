@@ -1,0 +1,47 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+neoForge {
+    version = neoforge_version
+
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+apply from: rootProject.file('repositories.gradle')
+
+dependencies {
+    implementation("net.blay09.mods:balm-neoforge:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+    }
+}
+
+ext {
+    publishLoaderName = 'NeoForge'
+    publishLoaders = ['neoforge']
+    curseforgeLoaders = ['NeoForge']
+    publishJar = tasks.named('jar').get()
+    requiredMods = ['balm']
+}
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
+apply from: rootProject.file('publish.gradle')

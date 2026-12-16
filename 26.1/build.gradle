@@ -1,0 +1,17 @@
+plugins {
+    // Minecraft 26.1 and later aren't obfuscated: this Loom works on Mojang's names and remaps nothing.
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply(false)
+    id 'net.neoforged.moddev' version '2.0.150' apply(false)
+    id 'net.minecraftforge.gradle' version '[7.0.42,8)' apply(false)
+    id 'net.darkhax.curseforgegradle' version '1.1.26' apply(false)
+    id 'com.modrinth.minotaur' version '2.+' apply(false)
+}
+
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy {
+            cacheChangingModulesFor 60, 'seconds'
+            cacheDynamicVersionsFor 60, 'seconds'
+        }
+    }
+}
