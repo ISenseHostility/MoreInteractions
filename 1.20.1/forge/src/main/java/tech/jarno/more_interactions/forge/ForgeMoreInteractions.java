@@ -7,6 +7,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import tech.jarno.more_interactions.MoreInteractions;
@@ -24,6 +25,7 @@ public class ForgeMoreInteractions {
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onLeftClickBlock);
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onItemUseFinished);
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onToolBroken);
+        MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onServerStarting);
     }
 
     private static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -54,5 +56,9 @@ public class ForgeMoreInteractions {
 
     private static void onToolBroken(PlayerDestroyItemEvent event) {
         GameEvents.onToolBroken(event.getEntity(), event.getOriginal());
+    }
+
+    private static void onServerStarting(ServerStartingEvent event) {
+        GameEvents.onServerStarting();
     }
 }

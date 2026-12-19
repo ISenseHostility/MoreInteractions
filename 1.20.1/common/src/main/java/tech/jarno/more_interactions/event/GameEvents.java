@@ -62,4 +62,10 @@ public final class GameEvents {
             BrokenToolDrops.onToolBroken(player, tool);
         }
     }
+
+    /** A server (dedicated, or singleplayer's own) is starting, with every block registered and the config loaded. */
+    public static void onServerStarting() {
+        BrickCracking.loadBricks();
+        FeatherPlucking.reset();
+    }
 }

@@ -2,6 +2,30 @@
 
 ---
 
+## 26.4.1
+
+- 🔦 A pickaxe no longer cracks the bricks you want to put a torch on: with a torch or block in your off hand, it's placed as usual, like in vanilla. Sneak to crack the bricks anyway. The same goes for a lead, name tag, dye or food in your off hand when you right-click a sheep with a sword or a chicken with shears.
+- 🏷️ Datapacks can take vanilla items and mobs out of the tags with `"replace": true`, for example to keep wooden swords from shearing. Before, vanilla swords, pickaxes, shears, sheep and chickens always took part.
+- 🐔 A plucked chicken needs a minute to grow its feather back before it can be plucked again (new setting: `pluckFeathers.regrowSeconds`). Before, a chicken could be plucked again as soon as it had recovered from the last pluck, and with `damage = 0` without any wait at all.
+- 🦑 Squids flee when they're hurt, like in vanilla, instead of biting on. Hit one and it swims off for a few seconds.
+- 🛶 Squid bites no longer break boats and rafts with a chest, which spilled their cargo into the water: they only rock them. New settings: `squids.breakChestBoats`, and `squids.breakBoats` to keep bites from breaking any boat.
+- 🍗 Raw chicken's own vanilla chance of Hunger (30%) now counts toward the food poisoning chance, so raw chicken is as risky as other raw food (50% by default) instead of more (65%).
+- 🐟 Raw tropical fish can give food poisoning too.
+- ⚙️ Mistakes in the `crackBricks.bricks` list are logged when the server starts, instead of at the first click with a pickaxe.
+
+## 26.1.1
+
+- The same fixes as 26.4.1 (see its changelog).
+- 🪓 The material a broken tool drops now comes from the tool itself: a tool that a datapack or command gave its own repair material drops that material.
+
+## 21.1.1
+
+- The same fixes as 26.4.1 (see its changelog).
+
+## 20.1.1
+
+- The same fixes as 26.4.1 (see its changelog).
+
 ## 26.4.0
 
 - ⬆️ Ported to Minecraft 26.4, for Fabric, Forge and NeoForge.

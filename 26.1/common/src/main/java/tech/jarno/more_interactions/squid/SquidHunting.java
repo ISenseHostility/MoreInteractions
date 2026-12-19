@@ -7,12 +7,19 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.animal.squid.Squid;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
 /** Squids (glow squids too) hunt baby turtles and attack the boats of players sailing over them. */
 public final class SquidHunting {
+
+    /** How close an attacker has to be for the vanilla flee goal to run from it (Squid.SquidFleeGoal). */
+    private static final double FLEE_DISTANCE = 10.0;
+    /** A boat breaks once its damage goes past 40; each point of damage it takes adds 10 (VehicleEntity#hurtServer). */
+    private static final float BOAT_BREAKS_ABOVE = 40.0f;
+    private static final float BOAT_DAMAGE_SCALE = 10.0f;
 
     private SquidHunting() {
     }
@@ -49,5 +56,37 @@ public final class SquidHunting {
             return boat;
         }
         return target;
+    }
+
+    /**
+     * Whether the squid is running from whatever hurt it, like its vanilla flee goal does: hunting waits until
+     * the squid has calmed down (5 seconds after it was last hurt).
+     */
+    public static boolean isFleeing(Squid squid) {
+        LivingEntity attacker = squid.getLastHurtByMob();
+        return attacker != null && squid.distanceToSqr(attacker) < FLEE_DISTANCE * FLEE_DISTANCE;
+    }
+
+    /** Whether squids bite at all: a squids.damage of 0 turns the bites off. */
+    public static boolean bites() {
+        return MoreInteractions.config().squids.damage > 0;
+    }
+
+    /**
+     * How much damage one bite does to {@code bitten}. A boat the settings protect takes no more than it can
+     * without breaking, down to nothing: the bite still rocks it.
+     */
+    public static float biteDamage(Entity bitten) {
+        MoreInteractionsConfig.Squids config = MoreInteractions.config().squids;
+        float damage = Math.max(0.0f, config.damage);
+        if (bitten instanceof AbstractBoat boat && !mayBreak(boat, config)) {
+            float room = (BOAT_BREAKS_ABOVE - boat.getDamage()) / BOAT_DAMAGE_SCALE - 0.01f;
+            damage = Math.clamp(room, 0.0f, damage);
+        }
+        return damage;
+    }
+
+    private static boolean mayBreak(AbstractBoat boat, MoreInteractionsConfig.Squids config) {
+        return config.breakBoats && (config.breakChestBoats || !(boat instanceof ContainerEntity));
     }
 }

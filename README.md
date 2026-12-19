@@ -36,15 +36,15 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/feather-plucking.png" alt="" width="64"></td>
-<td><b>Pluck feathers.</b> Right-click a chicken with shears to pluck a feather off it. The chicken doesn't enjoy it either.</td>
+<td><b>Pluck feathers.</b> Right-click a chicken with shears to pluck a feather off it. The chicken doesn't enjoy it either, and needs a minute to grow the feather back.</td>
 </tr>
 <tr>
 <td><img src="branding/features/food-poisoning.png" alt="" width="64"></td>
-<td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite, and how bad it gets follows the difficulty.</td>
+<td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite (raw chicken too: its own vanilla chance counts toward it), and how bad it gets follows the difficulty.</td>
 </tr>
 <tr>
 <td><img src="branding/features/squids.png" alt="" width="64"></td>
-<td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful.</td>
+<td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful, and a squid you hit swims off for a few seconds. Boats with a chest only get rocked, so your cargo stays dry.</td>
 </tr>
 <tr>
 <td><img src="branding/features/touch-fire.png" alt="" width="64"></td>
@@ -60,11 +60,11 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
-<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable.</td>
+<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch or block in your other hand is placed as usual: sneak to crack instead.</td>
 </tr>
 </table>
 
-The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand.
+The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch or block to place, or a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead.
 
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
@@ -113,13 +113,16 @@ bricks = [
 | | `damage` | `1.0` | Damage done to the sheep. |
 | `pluckFeathers` | `enabled` | `true` | Shears pluck feathers from chickens. |
 | | `damage` | `1.0` | Damage done to the chicken. |
+| | `regrowSeconds` | `60` | How long a plucked chicken needs before it can be plucked again. |
 | `foodPoisoning` | `enabled` | `true` | Raw food can give you food poisoning. |
-| | `chance` | `50` | Chance per bite, in percent. |
+| | `chance` | `50` | Chance per bite, in percent. Food with its own chance of Hunger (raw chicken: 30%) counts it toward this. |
 | | `durationSeconds` | `20` | How long it lasts. |
 | | `severity` | `AUTO` | `WEAK`, `MILD` or `SEVERE` (Hunger I, II or III). `AUTO` follows the difficulty: none on Peaceful, then weak, mild and severe on Easy, Normal and Hard. |
 | `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles. |
 | | `attackBoats` | `true` | Squids attack the boats of players sailing over them. |
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
+| | `breakBoats` | `true` | Bites can break a boat. When `false`, they only rock it. |
+| | `breakChestBoats` | `false` | Bites can also break a boat or raft with a chest, spilling its cargo (needs `breakBoats`). |
 | `touchFire` | `enabled` | `true` | Punching fire sets you on fire. |
 | | `burnSeconds` | `4` | How long you burn. |
 | `touchCactus` | `enabled` | `true` | Punching a cactus hurts. |
@@ -143,7 +146,7 @@ Which items and mobs take part is decided by tags, so a datapack or modpack can 
 | `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
 | `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
 | `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
-| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod and salmon (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
+| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
 
@@ -157,7 +160,7 @@ The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on
 }
 ```
 
-Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+The tags decide for every vanilla item and mob, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
@@ -175,7 +178,10 @@ Found a mod that doesn't get along? Please [open an issue](https://github.com/IS
 Yes, every interaction has its own `enabled` setting (for squids: `attackBabyTurtles` and `attackBoats`).
 
 **Squids keep breaking my boat!**
-Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
+Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Hit one and it swims off for a few seconds. Boats with a chest only get rocked, unless `squids.breakChestBoats` is on, and with `squids.breakBoats` set to `false` no boat breaks at all. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
+
+**My pickaxe cracks the bricks I want to put a torch on.**
+Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
 
 **Does food poisoning happen in creative mode?**
 No. It also never happens on Peaceful with the default `AUTO` severity.
@@ -198,7 +204,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-The 26.x projects can test themselves on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, breaks worn tools, punches a cactus and fire, eats raw beef and lets squids hunt a baby turtle and a sailor's boat, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (Java 25, needs internet access):
+The 26.x projects can test themselves on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch or wheat in the off hand goes first, breaks worn tools, punches a cactus and fire, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (Java 25, needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge

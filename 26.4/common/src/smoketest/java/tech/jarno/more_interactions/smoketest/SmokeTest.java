@@ -5,6 +5,8 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.blay09.mods.balm.Balm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
@@ -41,6 +44,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
+import tech.jarno.more_interactions.interaction.FoodPoisoning;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -54,7 +58,7 @@ import java.util.function.Predicate;
  * It runs on a dedicated server (a flat world, difficulty Easy or harder, spawn protection off). A mock player
  * tries every interaction through the server's own packet handling, so the loader hooks run just like they do
  * for a real player. Every check is logged as "[smoketest] PASS ..." or "[smoketest] FAIL ...", then the server
- * stops. The test changes the world and sets foodPoisoning.chance to 100 in the config: use a throwaway server.
+ * stops. The test changes the world and the config (foodPoisoning.chance 100, squids.damage 10): use a throwaway server.
  */
 public final class SmokeTest {
 
@@ -62,7 +66,9 @@ public final class SmokeTest {
 
     /** The clicks wait until the mock player's spawn invulnerability (3 seconds) is over. */
     private static final int CLICKS_AT = 80;
-    private static final int EAT_AT = CLICKS_AT + 10;
+    /** A plucked chicken's hurt time (10 ticks) is over by then, so only its regrowing feather stops a second pluck. */
+    private static final int PLUCK_AGAIN_AT = CLICKS_AT + 15;
+    private static final int EAT_AT = CLICKS_AT + 20;
     /** Raw beef takes 32 ticks to eat. */
     private static final int EAT_CHECK_AT = EAT_AT + 45;
     private static final int SQUID_CHECK_AT = 600;
@@ -81,14 +87,22 @@ public final class SmokeTest {
     private ServerPlayer player;
     private Sheep sheep;
     private Sheep secondSheep;
+    private Sheep hungrySheep;
     private Mob chicken;
     private Mob pig;
     private BlockPos bricks;
+    private BlockPos lowBricks;
     private BlockPos cactus;
     private BlockPos fire;
     private Turtle turtle;
     private AbstractBoat boat;
     private float boatDamage;
+    private AbstractBoat chestBoat;
+    private float chestBoatDamage;
+    private Mob scaredSquid;
+    private ServerPlayer scaredSailor;
+    private AbstractBoat scaredBoat;
+    private float scaredBoatDamage;
 
     private SmokeTest(MinecraftServer server) {
         this.server = server;
@@ -120,17 +134,24 @@ public final class SmokeTest {
         }
         if (boat != null) {
             boatDamage = Math.max(boatDamage, boat.getDamage());
+            chestBoatDamage = Math.max(chestBoatDamage, chestBoat.getDamage());
+            scaredBoatDamage = Math.max(scaredBoatDamage, scaredBoat.getDamage());
+            // The sailor keeps poking this squid, so it should keep fleeing instead of biting.
+            scaredSquid.setLastHurtByMob(scaredSailor);
         }
 
         if (tick == CLICKS_AT) {
             testSwordShearing();
             testFeatherPlucking();
             testBrickCracking();
+            testOtherHand();
             testBrokenToolDrops();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
         } else if (tick == CLICKS_AT + 2) {
             testTouchFire();
+        } else if (tick == PLUCK_AGAIN_AT) {
+            testPluckingAgain();
         } else if (tick == EAT_AT) {
             startEating();
         } else if (tick == EAT_CHECK_AT) {
@@ -145,7 +166,7 @@ public final class SmokeTest {
         level = server.overworld();
         LOG.info("[smoketest] Starting");
         // Keeps the test area loaded and ticking without a real player nearby.
-        for (int chunkX = -1; chunkX <= 4; chunkX++) {
+        for (int chunkX = -1; chunkX <= 8; chunkX++) {
             for (int chunkZ = -1; chunkZ <= 1; chunkZ++) {
                 level.setChunkForced(chunkX, chunkZ, true);
             }
@@ -161,6 +182,9 @@ public final class SmokeTest {
         check("is_pickaxe has the vanilla pickaxes", new ItemStack(Items.WOODEN_PICKAXE).is(ModTags.IS_PICKAXE));
         check("gives_food_poisoning has raw beef", new ItemStack(Items.BEEF).is(ModTags.GIVES_FOOD_POISONING));
         check("gives_food_poisoning leaves cooked beef out", !new ItemStack(Items.COOKED_BEEF).is(ModTags.GIVES_FOOD_POISONING));
+        check("gives_food_poisoning has tropical fish", new ItemStack(Items.TROPICAL_FISH).is(ModTags.GIVES_FOOD_POISONING));
+        check("raw chicken's own 30% chance of Hunger is seen", Math.abs(FoodPoisoning.hungerChanceOf(new ItemStack(Items.CHICKEN)) - 0.3) < 1.0E-6);
+        check("raw beef has no Hunger of its own", FoodPoisoning.hungerChanceOf(new ItemStack(Items.BEEF)) == 0.0);
         check("is_sheep has sheep", EntityTypes.SHEEP.builtInRegistryHolder().is(ModTags.IS_SHEEP));
         check("is_chicken has chickens", EntityTypes.CHICKEN.builtInRegistryHolder().is(ModTags.IS_CHICKEN));
 
@@ -168,10 +192,13 @@ public final class SmokeTest {
         player = spawnPlayer("SmokeTester", Vec3.atBottomCenterOf(base));
         sheep = spawnStill(EntityTypes.SHEEP, base.east(2));
         secondSheep = spawnStill(EntityTypes.SHEEP, base.south(2));
+        hungrySheep = spawnStill(EntityTypes.SHEEP, base.offset(2, 0, 2));
         chicken = spawnStill(EntityTypes.CHICKEN, base.west(2));
         pig = spawnStill(EntityTypes.PIG, base.north(2));
         bricks = base.offset(1, 0, -1);
         level.setBlockAndUpdate(bricks, Blocks.STONE_BRICKS.defaultBlockState());
+        lowBricks = base.offset(-1, 0, -1);
+        level.setBlockAndUpdate(lowBricks, Blocks.STONE_BRICKS.defaultBlockState());
         cactus = base.offset(-3, 0, -3);
         level.setBlockAndUpdate(cactus.below(), Blocks.SAND.defaultBlockState());
         level.setBlockAndUpdate(cactus, Blocks.CACTUS.defaultBlockState());
@@ -185,11 +212,25 @@ public final class SmokeTest {
         turtle = spawn(EntityTypes.TURTLE, turtleTank.offset(6, 1, 6));
         turtle.setAge(-24000);
 
-        BlockPos boatTank = buildTank(base.offset(48, 0, -4));
-        spawn(EntityTypes.SQUID, boatTank.offset(4, 0, 4));
-        boat = spawn(EntityTypes.OAK_BOAT, boatTank.offset(4, 5, 4));
-        ServerPlayer sailor = spawnPlayer("SmokeSailor", boat.position());
-        check("the sailor boards the boat", sailor.startRiding(boat));
+        // Bites hard enough to break a boat at once, which only boats without a chest should do.
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, settings -> settings.squids.damage = 10.0f);
+        boat = sailingOver(buildTank(base.offset(48, 0, -4)), EntityTypes.OAK_BOAT, "SmokeSailor");
+        chestBoat = sailingOver(buildTank(base.offset(80, 0, -4)), EntityTypes.OAK_CHEST_BOAT, "SmokeTrader");
+
+        BlockPos scaredTank = buildTank(base.offset(112, 0, -4));
+        scaredSquid = spawn(EntityTypes.SQUID, scaredTank.offset(4, 0, 4));
+        scaredBoat = spawn(EntityTypes.OAK_BOAT, scaredTank.offset(4, 5, 4));
+        scaredSailor = spawnPlayer("SmokePoker", scaredBoat.position());
+        check("the poking sailor boards the boat", scaredSailor.startRiding(scaredBoat));
+    }
+
+    /** A squid in a tank, and a player sailing over it in a boat of {@code type}. */
+    private AbstractBoat sailingOver(BlockPos tank, EntityType<? extends AbstractBoat> type, String sailorName) {
+        spawn(EntityTypes.SQUID, tank.offset(4, 0, 4));
+        AbstractBoat sailed = spawn(type, tank.offset(4, 5, 4));
+        ServerPlayer sailor = spawnPlayer(sailorName, sailed.position());
+        check(sailorName + " boards the boat", sailor.startRiding(sailed));
+        return sailed;
     }
 
     private void testSwordShearing() {
@@ -218,6 +259,36 @@ public final class SmokeTest {
         check("cracking uses pickaxe durability", player.getMainHandItem().getDamageValue() == 1);
     }
 
+    /** What's in the off hand goes first when it has a use of its own; sneaking uses the tool anyway. */
+    private void testOtherHand() {
+        hold(new ItemStack(Items.IRON_PICKAXE));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH, 4));
+        useOn(lowBricks, Direction.UP, InteractionHand.MAIN_HAND);
+        check("a pickaxe leaves bricks alone with a torch in the off hand", level.getBlockState(lowBricks).is(Blocks.STONE_BRICKS));
+        // The client sends the off-hand click next, because the main hand did nothing.
+        useOn(lowBricks, Direction.UP, InteractionHand.OFF_HAND);
+        check("the torch in the off hand is placed on the bricks", level.getBlockState(lowBricks.above()).is(Blocks.TORCH));
+        player.setShiftKeyDown(true);
+        useOn(lowBricks, Direction.UP, InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        check("sneaking cracks the bricks with a torch in the off hand", level.getBlockState(lowBricks).is(Blocks.CRACKED_STONE_BRICKS));
+
+        hold(new ItemStack(Items.IRON_SWORD));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.WHEAT, 4));
+        interact(hungrySheep, InteractionHand.MAIN_HAND);
+        check("a sword leaves a sheep alone with wheat in the off hand", !hungrySheep.isSheared());
+        interact(hungrySheep, InteractionHand.OFF_HAND);
+        check("the wheat in the off hand feeds the sheep", hungrySheep.isInLove());
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    private void testPluckingAgain() {
+        hold(new ItemStack(Items.SHEARS));
+        float health = chicken.getHealth();
+        interact(chicken);
+        check("a plucked chicken can't be plucked again right away", chicken.getHealth() == health && player.getMainHandItem().getDamageValue() == 0);
+    }
+
     private void testBrokenToolDrops() {
         // Broken by one of this mod's interactions.
         hold(worn(Items.IRON_SWORD));
@@ -230,6 +301,13 @@ public final class SmokeTest {
         player.attack(pig);
         check("a worn wooden sword breaks on a hit", player.getMainHandItem().isEmpty());
         check("the broken wooden sword drops planks", itemsNear(player, stack -> stack.is(ItemTags.PLANKS)) == 1);
+
+        // The broken tool's own data counts: this stone sword is repaired with diamonds.
+        ItemStack diamondRepaired = worn(Items.STONE_SWORD);
+        diamondRepaired.set(DataComponents.REPAIRABLE, new Repairable(HolderSet.direct(Items.DIAMOND.builtInRegistryHolder())));
+        hold(diamondRepaired);
+        player.getMainHandItem().hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
+        check("a broken sword repaired with diamonds drops a diamond", itemsNear(player, stack -> stack.is(Items.DIAMOND)) == 1);
     }
 
     private void testTouchCactus() {
@@ -262,6 +340,9 @@ public final class SmokeTest {
     private void checkSquids() {
         check("a squid hunts the baby turtle", !turtle.isAlive() || turtle.getHealth() < turtle.getMaxHealth());
         check("a squid attacks the boat of a sailing player", boat.isRemoved() || boatDamage > 0);
+        check("a squid bites a chest boat", chestBoatDamage > 0);
+        check("a squid's bites don't break a chest boat", !chestBoat.isRemoved());
+        check("a squid that was hurt flees instead of biting", scaredBoatDamage == 0 && !scaredBoat.isRemoved());
     }
 
     private void finish() {
@@ -347,13 +428,21 @@ public final class SmokeTest {
     }
 
     private void interact(Entity target) {
+        interact(target, InteractionHand.MAIN_HAND);
+    }
+
+    private void interact(Entity target, InteractionHand hand) {
         Vec3 location = new Vec3(0, target.getBbHeight() / 2, 0);
-        player.connection.handleInteract(new ServerboundInteractPacket(target.getId(), InteractionHand.MAIN_HAND, location, false));
+        player.connection.handleInteract(new ServerboundInteractPacket(target.getId(), hand, location, false));
     }
 
     private void useOn(BlockPos pos, Direction face) {
+        useOn(pos, face, InteractionHand.MAIN_HAND);
+    }
+
+    private void useOn(BlockPos pos, Direction face, InteractionHand hand) {
         Vec3 hit = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
-        player.connection.handleUseItemOn(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, pos, false), ++sequence));
+        player.connection.handleUseItemOn(new ServerboundUseItemOnPacket(hand, new BlockHitResult(hit, face, pos, false), ++sequence));
     }
 
     private void punch(BlockPos pos, ServerboundPlayerActionPacket.Action action) {

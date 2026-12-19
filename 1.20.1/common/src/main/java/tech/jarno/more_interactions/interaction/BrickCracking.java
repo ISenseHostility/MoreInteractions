@@ -50,7 +50,8 @@ public final class BrickCracking {
         Direction face = hit.getDirection();
         BlockState state = level.getBlockState(pos);
         Block cracked = crackedVersionOf(state.getBlock(), config.bricks);
-        if (cracked == null) {
+        // A torch or block in the other hand is placed as usual; sneak to crack instead.
+        if (cracked == null || OtherHand.placesBlock(player, hand)) {
             return InteractionResult.PASS;
         }
         // Respects adventure mode and spawn protection, like placing or breaking a block would.
@@ -73,14 +74,26 @@ public final class BrickCracking {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
+    /**
+     * Reads the crackBricks.bricks setting when the server starts, so mistakes in it are logged right away
+     * instead of at the first click with a pickaxe.
+     */
+    public static void loadBricks() {
+        table(MoreInteractions.config().crackBricks.bricks);
+    }
+
     /** The block {@code block} cracks into, or null if it can't be cracked. */
     private static Block crackedVersionOf(Block block, List<String> entries) {
+        return table(entries).cracked().get(block);
+    }
+
+    private static CrackTable table(List<String> entries) {
         CrackTable current = table;
         if (!current.source().equals(entries)) {
             current = CrackTable.parse(entries);
             table = current;
         }
-        return current.cracked().get(block);
+        return current;
     }
 
     /** The parsed crackBricks.bricks setting, kept until the setting changes. */

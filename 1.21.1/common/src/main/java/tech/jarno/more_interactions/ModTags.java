@@ -1,7 +1,8 @@
 package tech.jarno.more_interactions;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,6 +17,10 @@ import net.minecraft.world.item.SwordItem;
 /**
  * The mod's tags. Modpacks and other mods can add to them with a datapack:
  * data/more_interactions/tags/item/... and data/more_interactions/tags/entity_type/...
+ * <p>
+ * The tags decide for every vanilla item and mob, so a datapack can also take them out with "replace": true.
+ * Modded swords, shears, pickaxes, sheep and chickens that extend the vanilla classes take part even when
+ * they're not in a tag.
  */
 public final class ModTags {
 
@@ -31,22 +36,27 @@ public final class ModTags {
     }
 
     public static boolean isSword(ItemStack stack) {
-        return stack.getItem() instanceof SwordItem || stack.is(ItemTags.SWORDS) || stack.is(IS_SWORD);
+        return stack.is(IS_SWORD) || stack.getItem() instanceof SwordItem && isModded(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     public static boolean isShears(ItemStack stack) {
-        return stack.getItem() instanceof ShearsItem || stack.is(IS_SHEARS);
+        return stack.is(IS_SHEARS) || stack.getItem() instanceof ShearsItem && isModded(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     public static boolean isPickaxe(ItemStack stack) {
-        return stack.getItem() instanceof PickaxeItem || stack.is(ItemTags.PICKAXES) || stack.is(IS_PICKAXE);
+        return stack.is(IS_PICKAXE) || stack.getItem() instanceof PickaxeItem && isModded(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     public static boolean isSheep(Entity entity) {
-        return entity instanceof Sheep || entity.getType().is(IS_SHEEP);
+        return entity.getType().is(IS_SHEEP) || entity instanceof Sheep && isModded(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 
     public static boolean isChicken(Entity entity) {
-        return entity instanceof Chicken || entity.getType().is(IS_CHICKEN);
+        return entity.getType().is(IS_CHICKEN) || entity instanceof Chicken && isModded(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+    }
+
+    /** Whether an item or mob comes from another mod. Vanilla ones are left to the tags alone. */
+    private static boolean isModded(ResourceLocation id) {
+        return !id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE);
     }
 }

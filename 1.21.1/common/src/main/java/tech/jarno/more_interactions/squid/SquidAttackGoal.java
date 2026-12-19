@@ -6,7 +6,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.phys.Vec3;
-import tech.jarno.more_interactions.MoreInteractions;
 
 import java.util.EnumSet;
 
@@ -26,7 +25,8 @@ public class SquidAttackGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = squid.getTarget();
-        return target != null && target.isAlive() && squid.isInWaterOrBubble() && SquidHunting.isPrey(target);
+        // A squid that was hurt flees first: its vanilla flee goal steers it while this goal waits.
+        return target != null && target.isAlive() && squid.isInWaterOrBubble() && SquidHunting.isPrey(target) && !SquidHunting.isFleeing(squid);
     }
 
     @Override
@@ -69,8 +69,7 @@ public class SquidAttackGoal extends Goal {
         double reach = squid.getBbWidth() * 2.0f * squid.getBbWidth() * 2.0f + bitten.getBbWidth();
         if (cooldown == 0 && squid.distanceToSqr(bitten) <= reach) {
             cooldown = ATTACK_COOLDOWN;
-            float damage = Math.max(0.0f, MoreInteractions.config().squids.damage);
-            if (damage > 0 && bitten.hurt(squid.damageSources().mobAttack(squid), damage)) {
+            if (SquidHunting.bites() && bitten.hurt(squid.damageSources().mobAttack(squid), SquidHunting.biteDamage(bitten))) {
                 squid.setLastHurtMob(target);
             }
         }

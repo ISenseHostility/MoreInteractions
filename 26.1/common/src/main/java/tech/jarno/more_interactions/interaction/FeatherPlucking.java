@@ -16,8 +16,18 @@ import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
-/** Right-click a chicken with shears to pluck a feather. */
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Right-click a chicken with shears to pluck a feather. The chicken needs a while to grow it back. */
 public final class FeatherPlucking {
+
+    /**
+     * When each plucked chicken has grown its feather back, in game time. Only the server keeps this, and only
+     * in memory: nothing is added to the world, so after a restart every chicken can be plucked again.
+     */
+    private static final Map<UUID, Long> REGROWN_AT = new HashMap<>();
 
     private FeatherPlucking() {
     }
@@ -32,8 +42,22 @@ public final class FeatherPlucking {
         if (!(target instanceof LivingEntity chicken) || !chicken.isAlive() || chicken.isBaby() || chicken.hurtTime > 0) {
             return InteractionResult.PASS;
         }
+        // Seeds, a lead or a name tag in the other hand are used on the chicken as usual; sneak to pluck instead.
+        if (OtherHand.usedOn(player, hand, target)) {
+            return InteractionResult.PASS;
+        }
 
         if (level instanceof ServerLevel serverLevel) {
+            long now = serverLevel.getGameTime();
+            if (REGROWN_AT.getOrDefault(chicken.getUUID(), Long.MIN_VALUE) > now) {
+                // No feather to pluck yet. The client can't know, so its click only swings the shears.
+                return InteractionResult.PASS;
+            }
+            if (config.regrowSeconds > 0) {
+                forgetRegrown(now);
+                REGROWN_AT.put(chicken.getUUID(), now + config.regrowSeconds * 20L);
+            }
+
             level.playSound(null, chicken, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.3f);
             chicken.spawnAtLocation(serverLevel, new ItemStack(Items.FEATHER), 1.0f);
             chicken.gameEvent(GameEvent.SHEAR, player);
@@ -44,5 +68,17 @@ public final class FeatherPlucking {
             ToolDamage.damage(player, hand);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Forgets every chicken, for a server that's starting (singleplayer can start one world after another). */
+    public static void reset() {
+        REGROWN_AT.clear();
+    }
+
+    /** Drops the chickens that have grown their feather back, so the map doesn't keep growing. */
+    private static void forgetRegrown(long now) {
+        if (REGROWN_AT.size() >= 64) {
+            REGROWN_AT.values().removeIf(regrownAt -> regrownAt <= now);
+        }
     }
 }

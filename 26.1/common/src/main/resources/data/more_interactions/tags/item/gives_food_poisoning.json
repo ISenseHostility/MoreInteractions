@@ -8,6 +8,7 @@
     "minecraft:rabbit",
     "minecraft:cod",
     "minecraft:salmon",
+    "minecraft:tropical_fish",
     {
       "id": "#c:foods/raw_meat",
       "required": false

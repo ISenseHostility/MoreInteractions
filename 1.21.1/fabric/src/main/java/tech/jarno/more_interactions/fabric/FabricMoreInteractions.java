@@ -3,6 +3,7 @@ package tech.jarno.more_interactions.fabric;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.EmptyLoadContext;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -23,6 +24,7 @@ public class FabricMoreInteractions implements ModInitializer {
             GameEvents.onPunchBlock(player, level, pos);
             return InteractionResult.PASS;
         });
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> GameEvents.onServerStarting());
         // Finished eating and broken tools are hooked in by LivingEntityMixin and ItemStackMixin.
     }
 }
