@@ -1,13 +1,11 @@
 package tech.jarno.more_interactions.squid;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.squid.Squid;
 import net.minecraft.world.phys.Vec3;
-import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.mixin.SquidAccessor;
 
 import java.util.EnumSet;
@@ -28,7 +26,8 @@ public class SquidAttackGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = squid.getTarget();
-        return target != null && target.isAlive() && squid.isInWater() && SquidHunting.isPrey(target);
+        // A squid that was hurt flees first: its vanilla flee goal steers it while this goal waits.
+        return target != null && target.isAlive() && squid.isInWater() && SquidHunting.isPrey(target) && !SquidHunting.isFleeing(squid);
     }
 
     @Override
@@ -63,7 +62,7 @@ public class SquidAttackGoal extends Goal {
         double distance = toTarget.length();
         if (distance > 1.0E-4) {
             // Faster from far away, slower up close so the squid doesn't overshoot.
-            Vec3 movement = toTarget.normalize().scale(Mth.clamp(distance / 20.0, 0.1, 0.3));
+            Vec3 movement = toTarget.normalize().scale(Math.clamp(distance / 20.0, 0.1, 0.3));
             ((SquidAccessor) squid).more_interactions$setMovementVector(movement);
         }
 
@@ -71,8 +70,7 @@ public class SquidAttackGoal extends Goal {
         double reach = squid.getBbWidth() * 2.0f * squid.getBbWidth() * 2.0f + bitten.getBbWidth();
         if (cooldown == 0 && squid.distanceToSqr(bitten) <= reach) {
             cooldown = ATTACK_COOLDOWN;
-            float damage = Math.max(0.0f, MoreInteractions.config().squids.damage);
-            if (damage > 0 && bitten.hurtServer(level, squid.damageSources().mobAttack(squid), damage)) {
+            if (SquidHunting.bites() && bitten.hurtServer(level, squid.damageSources().mobAttack(squid), SquidHunting.biteDamage(bitten))) {
                 squid.setLastHurtMob(target);
             }
         }

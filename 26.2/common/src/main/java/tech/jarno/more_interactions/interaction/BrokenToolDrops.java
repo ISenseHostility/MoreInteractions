@@ -14,7 +14,26 @@ import java.util.Optional;
 /** A tool that breaks drops one piece of the material it was made from. */
 public final class BrokenToolDrops {
 
+    /** A copy of the tool a player is damaging right now, taken when the hit may break it. */
+    private static final ThreadLocal<ItemStack> BREAKING = ThreadLocal.withInitial(() -> ItemStack.EMPTY);
+
     private BrokenToolDrops() {
+    }
+
+    /** Keeps {@code copy}, the tool a player may break with the hit that's being dealt. */
+    public static void rememberTool(ItemStack copy) {
+        BREAKING.set(copy);
+    }
+
+    /** The hit is over. */
+    public static void forgetTool() {
+        BREAKING.remove();
+    }
+
+    /** The tool that just broke: the copy taken before the hit, or else a fresh stack of {@code item}. */
+    public static ItemStack brokenTool(Item item) {
+        ItemStack copy = BREAKING.get();
+        return copy.is(item) ? copy : new ItemStack(item);
     }
 
     /** Called on the server with a copy of the tool a player just broke. */

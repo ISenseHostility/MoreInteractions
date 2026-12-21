@@ -5,6 +5,7 @@ import net.blay09.mods.balm.forge.platform.runtime.ForgeLoadContext;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import tech.jarno.more_interactions.MoreInteractions;
@@ -21,6 +22,7 @@ public class ForgeMoreInteractions {
         PlayerInteractEvent.RightClickBlock.BUS.addListener(ForgeMoreInteractions::onRightClickBlock);
         PlayerInteractEvent.LeftClickBlock.BUS.addListener(ForgeMoreInteractions::onLeftClickBlock);
         LivingEntityUseItemEvent.Finish.BUS.addListener(ForgeMoreInteractions::onItemUseFinished);
+        ServerStartingEvent.BUS.addListener(event -> GameEvents.onServerStarting());
         // Broken tools are hooked in by the common LivingEntityMixin.
     }
 

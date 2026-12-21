@@ -7,7 +7,7 @@
 # Builds the loader's jar with -Psmoketest, installs a dedicated server with Balm (and Fabric API on
 # Fabric) in .smoketest/, and starts it. The mod then tests itself in a flat world, prints a
 # "[smoketest] PASS ..." or "[smoketest] FAIL ..." line per check, and stops the server.
-# Exits 0 when every check passed. Only the 26.x folders have a smoke test.
+# Exits 0 when every check passed.
 #
 # The versions come from <minecraft folder>/gradle.properties. To test another hotfix, override them:
 #   MINECRAFT       the Minecraft version of the server, e.g. 26.1.1
@@ -17,8 +17,11 @@
 # For example:
 #   MINECRAFT=26.1.1 LOADER_VERSION=26.1.1.15-beta BALM_VERSION=26.1.1.2 .github/scripts/run-smoketest.sh 26.1 neoforge
 #
-# Needs Java 25 (from JAVA_HOME, or java on the PATH), curl and internet access. The servers download
-# Minecraft from Mojang, which means accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
+# The server runs on the Java version the Minecraft version is made for (java_version in gradle.properties:
+# 17 for 1.20.1, 21 for 1.21.1, 25 for 26.x), and Gradle on Java 21 or newer. Each is taken from
+# JAVA_HOME_<version>_X64 (or _ARM64), as actions/setup-java sets them, else from JAVA_HOME, else java on the
+# PATH. Also needs curl and internet access. The servers download Minecraft from Mojang, which means
+# accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
@@ -39,7 +42,7 @@ if [[ ! -d "$project/common/src/smoketest" ]]; then
     echo "$folder has no smoke test." >&2
     exit 2
 fi
-if ! grep -E "^[[:space:]]*include" "$project/settings.gradle" | grep -q "'$loader'"; then
+if ! grep -qE "^[[:space:]]*include.*'$loader'" "$project/settings.gradle"; then
     echo "$folder has no $loader project, nothing to test."
     exit 0
 fi
@@ -57,14 +60,30 @@ case "$loader" in
 esac
 fabric_api=${FABRIC_API_VERSION:-$(prop fabric_version)}
 
+# The home of a Java version: JAVA_HOME_<version>_X64 or _ARM64, else JAVA_HOME (empty if neither is set).
+java_home() {
+    local x64="JAVA_HOME_$1_X64" arm64="JAVA_HOME_$1_ARM64"
+    echo "${!x64:-${!arm64:-${JAVA_HOME:-}}}"
+}
+java_version=$(prop java_version)
+server_java_home=$(java_home "$java_version")
+gradle_java_home=$(java_home $((java_version < 21 ? 21 : java_version)))
 java=java
-if [[ -n "${JAVA_HOME:-}" ]]; then
-    java="$JAVA_HOME/bin/java"
+if [[ -n "$server_java_home" ]]; then
+    java="$server_java_home/bin/java"
 fi
 
 echo "Building the $loader smoke test jar of $folder..."
-(cd "$project" && ./gradlew --quiet ":$loader:jar" -Psmoketest)
-mod_jar=$(ls "$project/$loader/build/libs/"*-smoketest.jar | head -n 1)
+# assemble, not jar: on 1.20.1 and 1.21.1 the jar is remapped (Fabric, Forge 1.20.1) before it can run.
+(cd "$project" && JAVA_HOME="${gradle_java_home:-${JAVA_HOME:-}}" ./gradlew --quiet ":$loader:assemble" -Psmoketest)
+# The jar of this version: build/libs can still hold smoke test jars of earlier versions.
+jars=("$project/$loader/build/libs/"*"-$(prop version)-smoketest.jar")
+mod_jar=${jars[0]}
+if [[ ! -f "$mod_jar" ]]; then
+    echo "The build made no $loader/build/libs/*-$(prop version)-smoketest.jar." >&2
+    exit 1
+fi
+echo "The server runs on $("$java" -version 2>&1 | head -n 1) (Minecraft $folder is made for Java $java_version)."
 
 work="$root/.smoketest"
 cache="$work/cache"

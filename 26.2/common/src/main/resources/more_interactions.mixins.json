@@ -4,6 +4,7 @@
   "package": "${group}.${mod_id}.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ItemStackMixin",
     "LivingEntityMixin",
     "SquidAccessor",
     "SquidMixin"

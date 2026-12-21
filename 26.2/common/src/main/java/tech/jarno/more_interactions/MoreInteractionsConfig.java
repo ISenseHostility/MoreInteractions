@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The mod's settings, saved to config/more_interactions-common.toml.
+ * The mod's settings, saved to config/more_interactions-common.toml (on NeoForge: more_interactions-local.toml).
  * <p>
  * Every interaction has its own section. Damage is in half hearts (health points),
  * durations are in seconds. Settings marked {@link Synced} are sent from the server
@@ -40,7 +40,7 @@ public class MoreInteractionsConfig {
     @Comment("A tool that breaks drops one piece of the material it was made from.")
     public BrokenToolDrops brokenToolDrops = new BrokenToolDrops();
 
-    @Comment("Right-click bricks with a pickaxe to crack them.")
+    @Comment("Right-click bricks with a pickaxe to crack them. With a block or torch in your other hand, sneak to crack instead of placing it.")
     public CrackBricks crackBricks = new CrackBricks();
 
     public static class ShearWithSword {
@@ -59,6 +59,9 @@ public class MoreInteractionsConfig {
 
         @Comment("Damage done to the chicken by plucking a feather, in half hearts.")
         public float damage = 1.0f;
+
+        @Comment("How long a plucked chicken needs to grow its feather back before it can be plucked again, in seconds.")
+        public int regrowSeconds = 60;
     }
 
     public static class FoodPoisoning {
@@ -84,6 +87,12 @@ public class MoreInteractionsConfig {
 
         @Comment("Damage done by one squid bite, in half hearts. A boat breaks when it takes more than 4 damage in a short time.")
         public float damage = 3.0f;
+
+        @Comment("Squid bites can break a boat. When false, bites only rock the boat.")
+        public boolean breakBoats = true;
+
+        @Comment("Squid bites can also break a boat or raft with a chest, which spills its cargo into the water. Needs breakBoats.")
+        public boolean breakChestBoats = false;
     }
 
     public static class TouchFire {

@@ -1,7 +1,6 @@
 package tech.jarno.more_interactions.interaction;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -39,7 +38,7 @@ public final class FoodPoisoning {
      * isn't more likely to poison you than any other raw food.
      */
     private static double chanceOnTop(ItemStack food, int chancePercent) {
-        double chance = Mth.clamp(chancePercent, 0, 100) / 100.0;
+        double chance = Math.clamp(chancePercent, 0, 100) / 100.0;
         double own = hungerChanceOf(food);
         return own >= 1.0 ? 0.0 : Math.max(0.0, (chance - own) / (1.0 - own));
     }

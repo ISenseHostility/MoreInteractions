@@ -9,6 +9,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.event.GameEvents;
 
@@ -23,6 +24,7 @@ public class NeoForgeMoreInteractions {
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onItemUseFinished);
+        NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> GameEvents.onServerStarting());
         // Broken tools are hooked in by the common LivingEntityMixin.
     }
 

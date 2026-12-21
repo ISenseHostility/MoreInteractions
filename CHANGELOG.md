@@ -2,6 +2,19 @@
 
 ---
 
+## 21.1.2
+
+- 🪓 Forge: a sword or tool that breaks while hitting a mob now drops its material, like on Fabric and NeoForge. Before, it dropped nothing.
+
+## 26.3.1
+
+- The same fixes as 26.4.1 (see its changelog).
+
+## 26.2.1
+
+- The same fixes as 26.4.1 (see its changelog).
+- 🪓 The material a broken tool drops now comes from the tool itself: a tool that a datapack or command gave its own repair material drops that material.
+
 ## 26.4.2
 
 - ⬆️ Ported to Minecraft 26.4.1, for Fabric, Forge and NeoForge. One jar runs on both 26.4 and 26.4.1. Balm has no 26.4.1 build yet: its 26.4 build works on both.

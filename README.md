@@ -204,13 +204,13 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-The 26.x projects can test themselves on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch or wheat in the off hand goes first, breaks worn tools, punches a cactus and fire, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (Java 25, needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch or wheat in the off hand goes first, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge
 ```
 
-The script takes the loader, Balm and Fabric API versions from the project's `gradle.properties`; `MINECRAFT`, `LOADER_VERSION`, `BALM_VERSION` and `FABRIC_API_VERSION` override them, for example to test an older hotfix. The [smoketest](.github/workflows/smoketest.yml) workflow runs it for every version and loader.
+The script takes the loader, Balm and Fabric API versions from the project's `gradle.properties`; `MINECRAFT`, `LOADER_VERSION`, `BALM_VERSION` and `FABRIC_API_VERSION` override them, for example to test an older hotfix. The server runs on the Java its Minecraft version is made for (17 for 1.20.1, 21 for 1.21.1, 25 for 26.x), taken from `JAVA_HOME_17_X64`, `JAVA_HOME_21_X64` or `JAVA_HOME_25_X64` when they're set, or else from `JAVA_HOME`. The [smoketest](.github/workflows/smoketest.yml) workflow runs it for every version and loader, and publish-release runs it before every release.
 
 **Releasing**
 
@@ -218,7 +218,7 @@ Releases go to CurseForge and Modrinth through the [publish-release](.github/wor
 
 1. One-time setup: add the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and the project ids as the `CURSEFORGE_PROJECT_ID` and `MODRINTH_PROJECT_ID` repository variables (or as `curseforge_project_id` and `modrinth_project_id` in each `gradle.properties`).
 2. Raise `version` in the `gradle.properties` of each Minecraft version to release (`1.20.1/`, `1.21.1/`, `26.1/` ...), and add a `## <version>` section with the notes to [CHANGELOG.md](CHANGELOG.md).
-3. Run **publish-release** from the Actions tab. It checks everything first, then builds and uploads every loader, updates the Modrinth description from [modpage.md](modpage.md), and tags the commit with a GitHub release holding the jars.
+3. Run **publish-release** from the Actions tab. It checks everything first and runs the smoke tests of every version and loader it is about to publish. Only when they all pass does it build and upload every loader, update the Modrinth description from [modpage.md](modpage.md), and tag the commit with a GitHub release holding the jars.
 
 To publish locally instead, set the two tokens as environment variables and run `./gradlew :fabric:curseforge :fabric:modrinth` (or `forge`, `neoforge`) in a version folder.
 
@@ -230,7 +230,7 @@ To publish locally instead, set the two tokens as environment variables and run 
 | [`1.21.1/`](1.21.1) | Minecraft 1.21.1: `common`, `fabric`, `forge` and `neoforge` |
 | [`26.1/`](26.1), [`26.3/`](26.3), [`26.4/`](26.4) | Minecraft 26.1 (and 26.1.1, 26.1.2), 26.3 and 26.4 (and 26.4.1): `common`, `fabric`, `forge` and `neoforge` |
 | [`26.2/`](26.2) | Minecraft 26.2: `common`, `fabric` and `neoforge` |
-| `*/common/` | All the gameplay code, the config, the tags and the shared mixins (26.x: also the smoke test, in `src/smoketest`) |
+| `*/common/` | All the gameplay code, the config, the tags and the shared mixins, and the smoke test (in `src/smoketest`) |
 | `*/fabric/`, `*/forge/`, `*/neoforge/` | Entrypoints that hand each loader's events to the common code |
 | [`branding/`](branding) | Logo, icon, banner, headers, feature tiles and badges, drawn in code ([how to render them](branding/README.md)) |
 | [`.github/workflows/`](.github/workflows) | Builds every pull request, runs the smoke tests, and publishes releases to CurseForge and Modrinth |

@@ -1,6 +1,5 @@
 package tech.jarno.more_interactions.squid;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -61,7 +60,7 @@ public class SquidAttackGoal extends Goal {
         double distance = toTarget.length();
         if (distance > 1.0E-4) {
             // Faster from far away, slower up close so the squid doesn't overshoot.
-            Vec3 movement = toTarget.normalize().scale(Mth.clamp(distance / 20.0, 0.1, 0.3));
+            Vec3 movement = toTarget.normalize().scale(Math.clamp(distance / 20.0, 0.1, 0.3));
             squid.setMovementVector((float) movement.x, (float) movement.y, (float) movement.z);
         }
 

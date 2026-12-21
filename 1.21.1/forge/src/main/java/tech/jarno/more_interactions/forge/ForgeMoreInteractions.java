@@ -5,7 +5,6 @@ import net.blay09.mods.balm.forge.ForgeLoadContext;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,8 +23,8 @@ public class ForgeMoreInteractions {
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onLeftClickBlock);
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onItemUseFinished);
-        MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onToolBroken);
         MinecraftForge.EVENT_BUS.addListener(ForgeMoreInteractions::onServerStarting);
+        // Broken tools are hooked in by ItemStackMixin (more_interactions.forge.mixins.json).
     }
 
     private static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -52,10 +51,6 @@ public class ForgeMoreInteractions {
 
     private static void onItemUseFinished(LivingEntityUseItemEvent.Finish event) {
         GameEvents.onItemUseFinished(event.getEntity(), event.getItem());
-    }
-
-    private static void onToolBroken(PlayerDestroyItemEvent event) {
-        GameEvents.onToolBroken(event.getEntity(), event.getOriginal());
     }
 
     private static void onServerStarting(ServerStartingEvent event) {

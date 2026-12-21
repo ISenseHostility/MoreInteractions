@@ -1,8 +1,10 @@
 name: smoketest
 # Starts a real dedicated server for each Minecraft version and loader, with a build of the mod that
-# tests its interactions in a flat world (see .github/scripts/run-smoketest.sh). Only the 26.x
-# versions have a smoke test. The servers download Minecraft from Mojang, which means accepting
-# the Minecraft EULA (https://aka.ms/MinecraftEULA).
+# tests its interactions in a flat world (see .github/scripts/run-smoketest.sh). The servers download
+# Minecraft from Mojang, which means accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
+#
+# Run it by hand from the Actions tab, or from another workflow: publish-release runs it before it
+# uploads anything, with the versions and loaders it is about to publish.
 on:
   workflow_dispatch:
     inputs:
@@ -15,35 +17,94 @@ on:
           - '26.3'
           - '26.2'
           - '26.1'
+          - '1.21.1'
+          - '1.20.1'
         default: all
+  workflow_call:
+    inputs:
+      matrix:
+        description: 'The versions and loaders to test, as {"include": [{"minecraft": "26.4", "loader": "fabric"}, ...]}'
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  smoketest:
-    name: ${{ matrix.minecraft }} ${{ matrix.loader }}
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        minecraft: ${{ fromJson(inputs.minecraft == 'all' && '["26.1", "26.2", "26.3", "26.4"]' || format('["{0}"]', inputs.minecraft)) }}
-        # Versions without a loader (26.2 has no Forge) pass straight away.
-        loader: [fabric, forge, neoforge]
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      # From another workflow: its matrix as given. By hand: every loader of the chosen versions,
+      # from each version's settings.gradle (26.2 has no Forge, 1.20.1 no NeoForge).
+      - name: List the versions and loaders to test
+        id: plan
+        run: |
+          if [[ -n "$MATRIX" ]]; then
+            matrix=$(jq -c '{include: [.include[] | {minecraft, loader}]}' <<< "$MATRIX")
+          else
+            versions=("$MINECRAFT")
+            if [[ "$MINECRAFT" == all ]]; then
+              versions=()
+              for dir in [0-9]*.[0-9]*/; do
+                versions+=("${dir%/}")
+              done
+            fi
+            entries='[]'
+            for mc in "${versions[@]}"; do
+              for loader in $(grep -E "^[[:space:]]*include" "$mc/settings.gradle" | grep -oE "'(fabric|forge|neoforge)'" | tr -d "'"); do
+                entries=$(jq -c --arg minecraft "$mc" --arg loader "$loader" '. + [{minecraft: $minecraft, loader: $loader}]' <<< "$entries")
+              done
+            done
+            matrix=$(jq -c '{include: .}' <<< "$entries")
+          fi
+          echo "Testing:"
+          jq -r '.include[] | "  Minecraft \(.minecraft) \(.loader)"' <<< "$matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+        env:
+          MATRIX: ${{ inputs.matrix }}
+          MINECRAFT: ${{ inputs.minecraft }}
+
+  smoketest:
+    name: ${{ matrix.minecraft }} ${{ matrix.loader }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      # Each server runs on the Java its Minecraft version is made for (17 for 1.20.1, 21 for 1.21.1,
+      # 25 for 26.x), and Gradle on 21 or 25. run-smoketest.sh picks them from JAVA_HOME_<version>_X64.
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: |
+            17
+            21
+            25
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Download from a Maven Central mirror
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      # A failed build or download is tried once more. A failed check isn't: it fails the same way again.
       - name: Run the smoke test
-        run: .github/scripts/run-smoketest.sh "$MINECRAFT_FOLDER" "$LOADER"
+        run: |
+          .github/scripts/run-smoketest.sh "$MINECRAFT_FOLDER" "$LOADER" || {
+            status=$?
+            if grep -qE '\[smoketest\] (Starting|PASS|FAIL)' .smoketest/*/console.log .smoketest/*/logs/latest.log 2> /dev/null; then
+              exit "$status"
+            fi
+            echo "::warning::The smoke test didn't get to run, trying once more in 30 seconds."
+            sleep 30
+            .github/scripts/run-smoketest.sh "$MINECRAFT_FOLDER" "$LOADER"
+          }
         env:
           MINECRAFT_FOLDER: ${{ matrix.minecraft }}
           LOADER: ${{ matrix.loader }}

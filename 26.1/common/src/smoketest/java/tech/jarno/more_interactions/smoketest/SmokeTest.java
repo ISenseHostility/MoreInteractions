@@ -42,11 +42,15 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tech.jarno.more_interactions.ModTags;
+import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
+import tech.jarno.more_interactions.interaction.BrickCracking;
 import tech.jarno.more_interactions.interaction.FoodPoisoning;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -86,10 +90,14 @@ public final class SmokeTest {
     private Sheep sheep;
     private Sheep secondSheep;
     private Sheep hungrySheep;
+    private Sheep calmSheep;
     private Mob chicken;
+    private Mob calmChicken;
     private Mob pig;
     private BlockPos bricks;
     private BlockPos lowBricks;
+    private BlockPos goodBricks;
+    private BlockPos badBricks;
     private BlockPos cactus;
     private BlockPos fire;
     private Turtle turtle;
@@ -144,6 +152,8 @@ public final class SmokeTest {
             testBrickCracking();
             testOtherHand();
             testBrokenToolDrops();
+            testNoDamage();
+            testBadBricksEntry();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
         } else if (tick == CLICKS_AT + 2) {
@@ -189,11 +199,17 @@ public final class SmokeTest {
         secondSheep = spawnStill(EntityType.SHEEP, base.south(2));
         hungrySheep = spawnStill(EntityType.SHEEP, base.offset(2, 0, 2));
         chicken = spawnStill(EntityType.CHICKEN, base.west(2));
+        calmSheep = spawnStill(EntityType.SHEEP, base.offset(-2, 0, 2));
+        calmChicken = spawnStill(EntityType.CHICKEN, base.offset(2, 0, -2));
         pig = spawnStill(EntityType.PIG, base.north(2));
         bricks = base.offset(1, 0, -1);
         level.setBlockAndUpdate(bricks, Blocks.STONE_BRICKS.defaultBlockState());
         lowBricks = base.offset(-1, 0, -1);
         level.setBlockAndUpdate(lowBricks, Blocks.STONE_BRICKS.defaultBlockState());
+        goodBricks = base.offset(-1, 0, 1);
+        level.setBlockAndUpdate(goodBricks, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+        badBricks = base.offset(1, 0, 1);
+        level.setBlockAndUpdate(badBricks, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
         cactus = base.offset(-3, 0, -3);
         level.setBlockAndUpdate(cactus.below(), Blocks.SAND.defaultBlockState());
         level.setBlockAndUpdate(cactus, Blocks.CACTUS.defaultBlockState());
@@ -303,6 +319,71 @@ public final class SmokeTest {
         hold(diamondRepaired);
         player.getMainHandItem().hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
         check("a broken sword repaired with diamonds drops a diamond", itemsNear(player, stack -> stack.is(Items.DIAMOND)) == 1);
+    }
+
+    /** With the damage settings at 0 the interactions still work, without hurting anyone. */
+    private void testNoDamage() {
+        MoreInteractionsConfig before = MoreInteractions.config();
+        float shearDamage = before.shearWithSword.damage;
+        float pluckDamage = before.pluckFeathers.damage;
+        float cactusDamage = before.touchCactus.damage;
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.shearWithSword.damage = 0;
+            config.pluckFeathers.damage = 0;
+            config.touchCactus.damage = 0;
+        });
+
+        hold(new ItemStack(Items.IRON_SWORD));
+        float sheepHealth = calmSheep.getHealth();
+        interact(calmSheep);
+        check("with damage = 0 a sword shears a sheep", calmSheep.isSheared());
+        check("with damage = 0 shearing doesn't hurt the sheep", calmSheep.getHealth() == sheepHealth);
+
+        hold(new ItemStack(Items.SHEARS));
+        float chickenHealth = calmChicken.getHealth();
+        int feathers = itemsNear(calmChicken, stack -> stack.is(Items.FEATHER));
+        interact(calmChicken);
+        check("with damage = 0 shears pluck a feather", itemsNear(calmChicken, stack -> stack.is(Items.FEATHER)) == feathers + 1);
+        check("with damage = 0 plucking doesn't hurt the chicken", calmChicken.getHealth() == chickenHealth);
+        // An unhurt chicken has no hurt time to wait for: only its regrowing feather stops a second pluck.
+        interact(calmChicken);
+        check("with damage = 0 a plucked chicken can't be plucked again right away",
+                itemsNear(calmChicken, stack -> stack.is(Items.FEATHER)) == feathers + 1 && player.getMainHandItem().getDamageValue() == 1);
+
+        // Before testTouchCactus, so the player isn't still invulnerable from that.
+        hold(ItemStack.EMPTY);
+        float playerHealth = player.getHealth();
+        punch(cactus, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+        punch(cactus, ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK);
+        check("with damage = 0 punching a cactus doesn't hurt", player.getHealth() == playerHealth);
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.shearWithSword.damage = shearDamage;
+            config.pluckFeathers.damage = pluckDamage;
+            config.touchCactus.damage = cactusDamage;
+        });
+    }
+
+    /** Mistakes in the crackBricks list are skipped, as they are when the server starts: the good entries still work. */
+    private void testBadBricksEntry() {
+        List<String> bricksBefore = new ArrayList<>(MoreInteractions.config().crackBricks.bricks);
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> config.crackBricks.bricks = new ArrayList<>(List.of(
+                "minecraft:mossy_stone_bricks",
+                "minecraft:mossy_stone_bricks -> minecraft:no_such_block",
+                "minecraft:no_such_bricks -> minecraft:cracked_stone_bricks",
+                "Not a block! -> minecraft:cracked_stone_bricks",
+                "",
+                "minecraft:deepslate_bricks -> minecraft:cracked_deepslate_bricks")));
+        BrickCracking.loadBricks();
+
+        hold(new ItemStack(Items.IRON_PICKAXE));
+        useOn(badBricks, Direction.UP);
+        check("a bad crackBricks entry is skipped", level.getBlockState(badBricks).is(Blocks.MOSSY_STONE_BRICKS));
+        useOn(goodBricks, Direction.UP);
+        check("the good crackBricks entries still work next to bad ones", level.getBlockState(goodBricks).is(Blocks.CRACKED_DEEPSLATE_BRICKS));
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> config.crackBricks.bricks = bricksBefore);
+        BrickCracking.loadBricks();
     }
 
     private void testTouchCactus() {

@@ -11,6 +11,9 @@ name: publish-release
 #
 # To release: raise `version` in <minecraft>/gradle.properties, add a "## <version>" section to
 # CHANGELOG.md, push, then run this workflow.
+#
+# The smoke tests (smoketest.yml) run first, for every version and loader about to be published:
+# nothing is uploaded unless they all pass.
 on:
   workflow_dispatch:
     inputs:
@@ -55,6 +58,10 @@ on:
         description: 'Tag the commit and make a GitHub release'
         type: boolean
         default: true
+      smoketest:
+        description: 'Run the smoke tests first (only turn off to retry a failed upload of a commit that passed them)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -87,9 +94,19 @@ jobs:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
 
+  smoketest:
+    name: Smoke test
+    needs: plan
+    if: inputs.smoketest
+    uses: ./.github/workflows/smoketest.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix }}
+
+  # Waits for every smoke test: one failure and nothing is published.
   publish:
     name: ${{ matrix.minecraft }} ${{ matrix.loader }}
-    needs: plan
+    needs: [plan, smoketest]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.smoketest.result == 'success' || needs.smoketest.result == 'skipped') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -164,7 +181,7 @@ jobs:
   github-release:
     name: GitHub release ${{ matrix.version }}
     needs: [plan, publish]
-    if: needs.plan.outputs.has_releases == 'true'
+    if: ${{ !cancelled() && needs.plan.outputs.has_releases == 'true' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

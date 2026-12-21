@@ -55,8 +55,14 @@ public final class GameEvents {
         }
     }
 
-    /** A player's tool broke. {@code tool} is the tool that broke (a copy, or a fresh stack of the same item). */
+    /** A player's tool broke. {@code tool} is a copy of the tool that broke (or a fresh stack of the same item). */
     public static void onToolBroken(Player player, ItemStack tool) {
         BrokenToolDrops.onToolBroken(player, tool);
+    }
+
+    /** A server (dedicated, or singleplayer's own) is starting, with every block registered and the config loaded. */
+    public static void onServerStarting() {
+        BrickCracking.loadBricks();
+        FeatherPlucking.reset();
     }
 }

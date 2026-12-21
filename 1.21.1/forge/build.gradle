@@ -49,7 +49,7 @@ dependencies {
 }
 
 tasks.named('jar') {
-    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json,${mod_id}.forge.mixins.json")
 }
 
 ext {

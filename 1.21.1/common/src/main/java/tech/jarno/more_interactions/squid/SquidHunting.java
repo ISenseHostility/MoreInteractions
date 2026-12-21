@@ -1,6 +1,5 @@
 package tech.jarno.more_interactions.squid;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -82,7 +81,7 @@ public final class SquidHunting {
         float damage = Math.max(0.0f, config.damage);
         if (bitten instanceof Boat boat && !mayBreak(boat, config)) {
             float room = (BOAT_BREAKS_ABOVE - boat.getDamage()) / BOAT_DAMAGE_SCALE - 0.01f;
-            damage = Mth.clamp(room, 0.0f, damage);
+            damage = Math.clamp(room, 0.0f, damage);
         }
         return damage;
     }
