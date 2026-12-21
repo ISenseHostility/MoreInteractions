@@ -2,6 +2,11 @@
 
 ---
 
+## 26.4.2
+
+- ⬆️ Ported to Minecraft 26.4.1, for Fabric, Forge and NeoForge. One jar runs on both 26.4 and 26.4.1. Balm has no 26.4.1 build yet: its 26.4 build works on both.
+- Also has everything from 26.4.1 (see its changelog).
+
 ## 26.4.1
 
 - 🔦 A pickaxe no longer cracks the bricks you want to put a torch on: with a torch or block in your off hand, it's placed as usual, like in vanilla. Sneak to crack the bricks anyway. The same goes for a lead, name tag, dye or food in your off hand when you right-click a sheep with a sword or a chicken with shears.

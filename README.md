@@ -73,8 +73,8 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 | Minecraft | Loader | Also needs |
 | --- | --- | --- |
-| 26.4 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
-| 26.4 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| 26.4, 26.4.1 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.4, 26.4.1 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | 26.3 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
 | 26.3 | [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) (one jar each) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | 26.2 | [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
@@ -228,7 +228,7 @@ To publish locally instead, set the two tokens as environment variables and run 
 | --- | --- |
 | [`1.20.1/`](1.20.1) | Minecraft 1.20.1: `common`, `fabric` and `forge` |
 | [`1.21.1/`](1.21.1) | Minecraft 1.21.1: `common`, `fabric`, `forge` and `neoforge` |
-| [`26.1/`](26.1), [`26.3/`](26.3), [`26.4/`](26.4) | Minecraft 26.1 (and 26.1.1, 26.1.2), 26.3 and 26.4: `common`, `fabric`, `forge` and `neoforge` |
+| [`26.1/`](26.1), [`26.3/`](26.3), [`26.4/`](26.4) | Minecraft 26.1 (and 26.1.1, 26.1.2), 26.3 and 26.4 (and 26.4.1): `common`, `fabric`, `forge` and `neoforge` |
 | [`26.2/`](26.2) | Minecraft 26.2: `common`, `fabric` and `neoforge` |
 | `*/common/` | All the gameplay code, the config, the tags and the shared mixins (26.x: also the smoke test, in `src/smoketest`) |
 | `*/fabric/`, `*/forge/`, `*/neoforge/` | Entrypoints that hand each loader's events to the common code |

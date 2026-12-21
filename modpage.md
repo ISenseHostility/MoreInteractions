@@ -31,7 +31,7 @@ The interactions use tool durability the vanilla way (Unbreaking applies, nothin
 
 ![Installation](https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/installation.png)
 
-1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for Minecraft 1.20.1, 1.21.1, 26.1 (and 26.1.1, 26.1.2), 26.2, 26.3 or 26.4. On 1.20.1 the Forge version also runs on NeoForge. There's no Forge version for 26.2, and on 26.1 Forge only works from 26.1.1: Balm doesn't run there. Minecraft 26.1 and later need Java 25.
+1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for Minecraft 1.20.1, 1.21.1, 26.1 (and 26.1.1, 26.1.2), 26.2, 26.3 or 26.4 (and 26.4.1). On 1.20.1 the Forge version also runs on NeoForge. There's no Forge version for 26.2, and on 26.1 Forge only works from 26.1.1: Balm doesn't run there. Minecraft 26.1 and later need Java 25.
 2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
 3. Put More Interactions and its dependencies in your `mods` folder.
 4. Playing multiplayer? Install it on the server and on every client.
