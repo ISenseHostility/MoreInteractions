@@ -40,7 +40,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/food-poisoning.png" alt="" width="64"></td>
-<td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite (raw chicken too: its own vanilla chance counts toward it), and how bad it gets follows the difficulty.</td>
+<td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite (raw chicken too: its own vanilla chance counts toward it), and how bad it gets follows the difficulty. A message above the hotbar tells you when it hits.</td>
 </tr>
 <tr>
 <td><img src="branding/features/squids.png" alt="" width="64"></td>
@@ -48,15 +48,15 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/touch-fire.png" alt="" width="64"></td>
-<td><b>Fire is hot.</b> Punch fire (or soul fire) with your bare hand and you catch fire yourself.</td>
+<td><b>Fire is hot.</b> Punch fire, a lit campfire or magma with your bare hand and you catch fire yourself.</td>
 </tr>
 <tr>
 <td><img src="branding/features/touch-cactus.png" alt="" width="64"></td>
-<td><b>Cacti are prickly.</b> Punching a cactus with your bare hand hurts.</td>
+<td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts.</td>
 </tr>
 <tr>
 <td><img src="branding/features/broken-tool-drops.png" alt="" width="64"></td>
-<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond or a netherite ingot. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod.</td>
+<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond, or netherite scrap. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod. What each material drops, and how often, is configurable, and broken armor can drop its material too.</td>
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
@@ -98,6 +98,15 @@ The config file is created the first time you start the game, at `config/more_in
 enabled = true
 damage = 1.0
 
+[brokenToolDrops]
+enabled = true
+chance = 100
+armor = false
+overrides = [
+    "minecraft:netherite_ingot -> minecraft:netherite_scrap",
+    "minecraft:iron_ingot -> minecraft:iron_nugget",
+]
+
 [crackBricks]
 enabled = true
 bricks = [
@@ -118,16 +127,21 @@ bricks = [
 | | `chance` | `50` | Chance per bite, in percent. Food with its own chance of Hunger (raw chicken: 30%) counts it toward this. |
 | | `durationSeconds` | `20` | How long it lasts. |
 | | `severity` | `AUTO` | `WEAK`, `MILD` or `SEVERE` (Hunger I, II or III). `AUTO` follows the difficulty: none on Peaceful, then weak, mild and severe on Easy, Normal and Hard. |
+| | `message` | `true` | Shows "You got food poisoning from ..." above the hotbar when it hits. |
+| | `sound` | `true` | Plays a sound when it hits. |
 | `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles. |
 | | `attackBoats` | `true` | Squids attack the boats of players sailing over them. |
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
 | | `breakBoats` | `true` | Bites can break a boat. When `false`, they only rock it. |
 | | `breakChestBoats` | `false` | Bites can also break a boat or raft with a chest, spilling its cargo (needs `breakBoats`). |
-| `touchFire` | `enabled` | `true` | Punching fire sets you on fire. |
+| `touchFire` | `enabled` | `true` | Punching something hot (fire, a lit campfire, magma: the `burns_when_punched` block tag) sets you on fire. |
 | | `burnSeconds` | `4` | How long you burn. |
-| `touchCactus` | `enabled` | `true` | Punching a cactus hurts. |
+| `touchCactus` | `enabled` | `true` | Punching something prickly (a cactus, sweet berry bush or pointed dripstone: the `hurts_when_punched` block tag) hurts. |
 | | `damage` | `2.0` | How much. |
 | `brokenToolDrops` | `enabled` | `true` | Broken tools drop a piece of their material. |
+| | `chance` | `100` | The chance that a broken tool drops anything, in percent. |
+| | `armor` | `false` | Broken armor drops its material too. |
+| | `overrides` | netherite → scrap | What drops instead of the material, as `"<material or tool> -> <item>"`. A tool's own entry wins over its material's, and `-> minecraft:air` drops nothing. Invalid entries are skipped with a warning in the log. |
 | `crackBricks` | `enabled` | `true` | Pickaxes crack bricks. |
 | | `bricks` | the vanilla bricks | What can be cracked, as `"<block> -> <cracked block>"`. Invalid entries are skipped with a warning in the log. |
 
@@ -139,7 +153,7 @@ On a server, the settings for the click interactions (`shearWithSword`, `pluckFe
 <a name="tags--datapacks"></a>
 <img src="branding/headers/datapacks.png" alt="Tags & datapacks" width="100%">
 
-Which items and mobs take part is decided by tags, so a datapack or modpack can add (or, with `"replace": true`, take away) anything:
+Which items, mobs and blocks take part is decided by tags, so a datapack or modpack can add (or, with `"replace": true`, take away) anything:
 
 | Tag | Type | What it's for | Contains |
 | --- | --- | --- | --- |
@@ -149,8 +163,10 @@ Which items and mobs take part is decided by tags, so a datapack or modpack can 
 | `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
+| `more_interactions:burns_when_punched` | block | Blocks that set you on fire when punched (a block with a `lit` state, like a campfire, only while lit) | `#minecraft:fire`, `#minecraft:campfires`, magma block |
+| `more_interactions:hurts_when_punched` | block | Blocks that hurt when punched | cactus, sweet berry bush, pointed dripstone |
 
-The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on 1.20.1, and in `tags/item/` and `tags/entity_type/` on 1.21.1 and later. To let a modded sword shear sheep on 1.21.1 or later, for example:
+The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `.../blocks/` on 1.20.1, and in `tags/item/`, `tags/entity_type/` and `tags/block/` on 1.21.1 and later. To let a modded sword shear sheep on 1.21.1 or later, for example:
 
 ```json
 // data/more_interactions/tags/item/is_sword.json
@@ -160,7 +176,7 @@ The tags live in `data/more_interactions/tags/items/` and `.../entity_types/` on
 }
 ```
 
-The tags decide for every vanilla item and mob, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
@@ -185,6 +201,9 @@ Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks
 
 **Does food poisoning happen in creative mode?**
 No. It also never happens on Peaceful with the default `AUTO` severity.
+
+**A broken netherite tool used to give back a netherite ingot.**
+That was a lot for one broken tool, so it now drops netherite scrap. To get the ingot back, remove the netherite line from `brokenToolDrops.overrides`.
 
 **Can I make other blocks crackable?**
 Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. The block's other properties (like which way stairs face) are kept.

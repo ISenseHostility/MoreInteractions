@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -23,18 +22,13 @@ import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.regex.Pattern;
 
 /** Right-click bricks with a pickaxe to crack them. */
 public final class BrickCracking {
 
-    private static final Pattern SEPARATOR = Pattern.compile("\\s*(?:->|=|,|;)\\s*");
-
-    private static volatile CrackTable table = new CrackTable(List.of(), Map.of());
+    private static final PairSetting<Block> BRICKS =
+            new PairSetting<>("crackBricks.bricks", "<block> -> <cracked block>", "block", BuiltInRegistries.BLOCK);
 
     private BrickCracking() {
     }
@@ -79,48 +73,11 @@ public final class BrickCracking {
      * instead of at the first click with a pickaxe.
      */
     public static void loadBricks() {
-        table(MoreInteractions.config().crackBricks.bricks);
+        BRICKS.pairs(MoreInteractions.config().crackBricks.bricks);
     }
 
     /** The block {@code block} cracks into, or null if it can't be cracked. */
     private static Block crackedVersionOf(Block block, List<String> entries) {
-        return table(entries).cracked().get(block);
-    }
-
-    private static CrackTable table(List<String> entries) {
-        CrackTable current = table;
-        if (!current.source().equals(entries)) {
-            current = CrackTable.parse(entries);
-            table = current;
-        }
-        return current;
-    }
-
-    /** The parsed crackBricks.bricks setting, kept until the setting changes. */
-    private record CrackTable(List<String> source, Map<Block, Block> cracked) {
-
-        static CrackTable parse(List<String> entries) {
-            Map<Block, Block> cracked = new HashMap<>();
-            for (String entry : entries) {
-                String[] parts = entry == null ? new String[0] : SEPARATOR.split(entry.trim());
-                if (parts.length != 2) {
-                    MoreInteractions.LOGGER.warn("Ignoring crackBricks entry \"{}\": expected \"<block> -> <cracked block>\"", entry);
-                    continue;
-                }
-                Optional<Block> from = findBlock(parts[0]);
-                Optional<Block> to = findBlock(parts[1]);
-                if (from.isEmpty() || to.isEmpty()) {
-                    MoreInteractions.LOGGER.warn("Ignoring crackBricks entry \"{}\": unknown block \"{}\"", entry, from.isEmpty() ? parts[0] : parts[1]);
-                    continue;
-                }
-                cracked.put(from.get(), to.get());
-            }
-            return new CrackTable(List.copyOf(entries), Map.copyOf(cracked));
-        }
-
-        private static Optional<Block> findBlock(String id) {
-            Identifier location = Identifier.tryParse(id.trim());
-            return location == null ? Optional.empty() : BuiltInRegistries.BLOCK.getOptional(location);
-        }
+        return BRICKS.pairs(entries).get(block);
     }
 }

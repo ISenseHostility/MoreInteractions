@@ -12,7 +12,7 @@ import tech.jarno.more_interactions.interaction.BrokenToolDrops;
 
 /**
  * Minecraft 26.1 tells {@code LivingEntity#onEquippedItemBroken} only which item broke. This keeps a copy of a
- * player's tool while a hit may break it, so the broken-tool drop sees the tool itself, with its own components.
+ * player's tool or armor while a hit may break it, so the broken-tool drop sees the item itself, with its own components.
  */
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {

@@ -2,6 +2,35 @@
 
 ---
 
+## 26.4.3
+
+- 🪓 A broken netherite tool drops netherite scrap now, not a whole netherite ingot. With the new `brokenToolDrops.overrides` setting you choose what any material or tool drops instead, as `"<material or tool> -> <item>"`: for example `"minecraft:iron_ingot -> minecraft:iron_nugget"`. `-> minecraft:air` drops nothing.
+- 🎲 New setting `brokenToolDrops.chance`: how likely a broken tool is to drop anything (100% by default).
+- 🛡️ Broken armor can drop its material too. It's off by default: turn on `brokenToolDrops.armor`.
+- 🤢 Food poisoning tells you when it hits: "You got food poisoning from Raw Beef" shows above the hotbar, with a sound, so it isn't mistaken for the Hunger raw chicken gives by itself. New settings: `foodPoisoning.message` and `foodPoisoning.sound`.
+- 🪶 Feathers fly when you pluck a chicken, and tufts of wool when you shear a sheep with a sword.
+- 🔥 Punching a lit campfire or magma with your bare hand sets you on fire, like fire does. Punching a sweet berry bush or pointed dripstone hurts, like a cactus. Datapacks can change which blocks do this with the new block tags `more_interactions:burns_when_punched` and `more_interactions:hurts_when_punched`.
+
+## 26.3.2
+
+- The same changes as 26.4.3 (see its changelog).
+
+## 26.2.2
+
+- The same changes as 26.4.3 (see its changelog).
+
+## 26.1.2
+
+- The same changes as 26.4.3 (see its changelog).
+
+## 21.1.3
+
+- The same changes as 26.4.3 (see its changelog).
+
+## 20.1.2
+
+- The same changes as 26.4.3 (see its changelog).
+
 ## 21.1.2
 
 - 🪓 Forge: a sword or tool that breaks while hitting a mob now drops its material, like on Fabric and NeoForge. Before, it dropped nothing.

@@ -1,5 +1,7 @@
 package tech.jarno.more_interactions.interaction;
 
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -8,7 +10,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Shearable;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -49,6 +53,9 @@ public final class SwordShearing {
                 sheep.spawnAtLocation(serverLevel, new ItemStack(Items.WOOL.white(), 1 + sheep.getRandom().nextInt(2)), 1.0f);
             }
             sheep.gameEvent(GameEvent.SHEAR, player);
+            // Tufts of wool fly off: a sword isn't as neat as shears.
+            serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, woolOf(sheep)),
+                    sheep.getX(), sheep.getY(0.6), sheep.getZ(), 12, 0.3, 0.2, 0.3, 0.05);
 
             if (config.damage > 0) {
                 sheep.hurtServer(serverLevel, level.damageSources().playerAttack(player), config.damage);
@@ -56,5 +63,10 @@ public final class SwordShearing {
             ToolDamage.damage(player, hand);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** The wool a sheep grows: its own color, or white for a modded sheep. */
+    private static Item woolOf(LivingEntity sheep) {
+        return sheep instanceof Sheep vanilla ? Items.WOOL.pick(vanilla.getColor()) : Items.WOOL.white();
     }
 }

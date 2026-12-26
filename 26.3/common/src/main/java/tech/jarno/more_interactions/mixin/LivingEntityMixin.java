@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tech.jarno.more_interactions.event.GameEvents;
 
 /**
- * Tells the shared code when a player's tool breaks. Vanilla calls this for every equipped item that runs
+ * Tells the shared code when a player's tool or armor breaks. Vanilla calls this for every equipped item that runs
  * out of durability, however it was used, so it works the same on every loader. {@code brokenStack} is a copy
- * of the tool taken just before it broke.
+ * of the item taken just before it broke.
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {

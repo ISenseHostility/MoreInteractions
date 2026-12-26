@@ -7,7 +7,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import tech.jarno.more_interactions.MoreInteractions;
@@ -24,8 +23,8 @@ public class NeoForgeMoreInteractions {
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onItemUseFinished);
-        NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onToolBroken);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onServerStarting);
+        // Broken tools and armor are hooked in by ItemStackMixin (more_interactions.neoforge.mixins.json).
     }
 
     private static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -52,10 +51,6 @@ public class NeoForgeMoreInteractions {
 
     private static void onItemUseFinished(LivingEntityUseItemEvent.Finish event) {
         GameEvents.onItemUseFinished(event.getEntity(), event.getItem());
-    }
-
-    private static void onToolBroken(PlayerDestroyItemEvent event) {
-        GameEvents.onToolBroken(event.getEntity(), event.getOriginal());
     }
 
     private static void onServerStarting(ServerStartingEvent event) {

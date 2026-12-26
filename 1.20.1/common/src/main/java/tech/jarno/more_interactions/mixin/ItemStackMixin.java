@@ -1,4 +1,4 @@
-package tech.jarno.more_interactions.fabric.mixin;
+package tech.jarno.more_interactions.mixin;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +11,11 @@ import tech.jarno.more_interactions.event.GameEvents;
 
 import java.util.function.Consumer;
 
-/** Tells the shared code when a player's tool breaks. */
+/**
+ * Tells the shared code when a player's tool or armor breaks, with a copy taken just before it does. Forge's own
+ * PlayerDestroyItemEvent only comes from some of the places that wear out a tool, and never for armor, so both
+ * loaders use this instead.
+ */
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
 

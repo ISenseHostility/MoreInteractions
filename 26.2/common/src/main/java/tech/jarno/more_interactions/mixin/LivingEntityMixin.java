@@ -12,8 +12,8 @@ import tech.jarno.more_interactions.event.GameEvents;
 import tech.jarno.more_interactions.interaction.BrokenToolDrops;
 
 /**
- * Tells the shared code when a player's tool breaks. Vanilla calls this for every equipped item that runs
- * out of durability, however it was used, so it works the same on every loader. The broken tool itself comes
+ * Tells the shared code when a player's tool or armor breaks. Vanilla calls this for every equipped item that runs
+ * out of durability, however it was used, so it works the same on every loader. The broken item itself comes
  * from {@link ItemStackMixin}.
  */
 @Mixin(LivingEntity.class)

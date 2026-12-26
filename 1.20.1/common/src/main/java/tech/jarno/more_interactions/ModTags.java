@@ -13,12 +13,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.block.Block;
 
 /**
  * The mod's tags. Modpacks and other mods can add to them with a datapack:
- * data/more_interactions/tags/items/... and data/more_interactions/tags/entity_types/...
+ * data/more_interactions/tags/items/..., data/more_interactions/tags/entity_types/... and data/more_interactions/tags/blocks/...
  * <p>
- * The tags decide for every vanilla item and mob, so a datapack can also take them out with "replace": true.
+ * The tags decide for every vanilla item, mob and block, so a datapack can also take them out with "replace": true.
  * Modded swords, shears, pickaxes, sheep and chickens that extend the vanilla classes take part even when
  * they're not in a tag.
  */
@@ -31,6 +32,11 @@ public final class ModTags {
 
     public static final TagKey<EntityType<?>> IS_SHEEP = TagKey.create(Registries.ENTITY_TYPE, MoreInteractions.id("is_sheep"));
     public static final TagKey<EntityType<?>> IS_CHICKEN = TagKey.create(Registries.ENTITY_TYPE, MoreInteractions.id("is_chicken"));
+
+    /** Blocks that set you on fire when you punch them. A block with a "lit" state, like a campfire, only while it's lit. */
+    public static final TagKey<Block> BURNS_WHEN_PUNCHED = TagKey.create(Registries.BLOCK, MoreInteractions.id("burns_when_punched"));
+    /** Blocks that hurt when you punch them. */
+    public static final TagKey<Block> HURTS_WHEN_PUNCHED = TagKey.create(Registries.BLOCK, MoreInteractions.id("hurts_when_punched"));
 
     private ModTags() {
     }

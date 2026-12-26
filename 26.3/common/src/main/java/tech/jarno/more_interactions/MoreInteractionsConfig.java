@@ -31,13 +31,13 @@ public class MoreInteractionsConfig {
     @Comment("Squids hunt baby turtles and attack the boats of players who sail over them.")
     public Squids squids = new Squids();
 
-    @Comment("Punching fire with your bare hand sets you on fire.")
+    @Comment("Punching something hot with your bare hand sets you on fire: fire, a lit campfire or magma (the more_interactions:burns_when_punched block tag).")
     public TouchFire touchFire = new TouchFire();
 
-    @Comment("Punching a cactus with your bare hand hurts.")
+    @Comment("Punching something prickly with your bare hand hurts: a cactus, a sweet berry bush or pointed dripstone (the more_interactions:hurts_when_punched block tag).")
     public TouchCactus touchCactus = new TouchCactus();
 
-    @Comment("A tool that breaks drops one piece of the material it was made from.")
+    @Comment("A tool that breaks drops one piece of the material it was made from. Armor can too.")
     public BrokenToolDrops brokenToolDrops = new BrokenToolDrops();
 
     @Comment("Right-click bricks with a pickaxe to crack them. With a block or torch in your other hand, sneak to crack instead of placing it.")
@@ -76,6 +76,12 @@ public class MoreInteractionsConfig {
 
         @Comment("How bad food poisoning is: WEAK, MILD or SEVERE (Hunger I, II or III). AUTO follows the difficulty: none on Peaceful, WEAK on Easy, MILD on Normal and SEVERE on Hard.")
         public FoodPoisoningSeverity severity = FoodPoisoningSeverity.AUTO;
+
+        @Comment("Shows a message above the hotbar when food poisoning hits, so it isn't mistaken for the Hunger that raw chicken and rotten flesh give by themselves.")
+        public boolean message = true;
+
+        @Comment("Plays a sound when food poisoning hits.")
+        public boolean sound = true;
     }
 
     public static class Squids {
@@ -96,24 +102,36 @@ public class MoreInteractionsConfig {
     }
 
     public static class TouchFire {
-        @Comment("Enables getting burned by punching fire.")
+        @Comment("Enables getting burned by punching something hot.")
         public boolean enabled = true;
 
-        @Comment("How long you burn after punching fire, in seconds.")
+        @Comment("How long you burn after punching something hot, in seconds.")
         public int burnSeconds = 4;
     }
 
     public static class TouchCactus {
-        @Comment("Enables getting hurt by punching a cactus.")
+        @Comment("Enables getting hurt by punching something prickly.")
         public boolean enabled = true;
 
-        @Comment("Damage taken from punching a cactus, in half hearts.")
+        @Comment("Damage taken from punching something prickly, in half hearts.")
         public float damage = 2.0f;
     }
 
     public static class BrokenToolDrops {
-        @Comment("Enables material drops from broken tools. Uses the tool's repair material: planks, cobblestone, copper, iron, gold, diamond or netherite.")
+        @Comment("Enables material drops from broken tools. Uses the tool's repair material: planks, cobblestone, copper, iron, gold or diamond (netherite: see overrides).")
         public boolean enabled = true;
+
+        @Comment("The chance that a broken tool drops anything, in percent (0 to 100).")
+        public int chance = 100;
+
+        @Comment("Broken armor drops its material too: leather, an iron or gold ingot, a diamond, a turtle scute, ...")
+        public boolean armor = false;
+
+        @NestedType(String.class)
+        @Comment("What drops instead of the material, as \"<material or tool> -> <item>\". A tool's own entry wins over its material's, and \"-> minecraft:air\" drops nothing.")
+        public List<String> overrides = new ArrayList<>(List.of(
+                "minecraft:netherite_ingot -> minecraft:netherite_scrap"
+        ));
     }
 
     public static class CrackBricks {

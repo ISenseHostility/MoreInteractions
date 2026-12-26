@@ -7,8 +7,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -20,10 +25,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -37,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +54,7 @@ import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 import tech.jarno.more_interactions.interaction.BrickCracking;
+import tech.jarno.more_interactions.interaction.BrokenToolDrops;
 import tech.jarno.more_interactions.interaction.FoodPoisoning;
 
 import java.lang.reflect.Field;
@@ -63,6 +72,7 @@ import java.util.function.Predicate;
  * tries every interaction through the server's own packet handling, so the loader hooks run just like they do
  * for a real player. Every check is logged as "[smoketest] PASS ..." or "[smoketest] FAIL ...", then the server
  * stops. The test changes the world and the config (foodPoisoning.chance 100, squids.damage 10): use a throwaway server.
+ * Packets the server sends the mock player are kept, so the test can see messages, sounds and particles.
  */
 public final class SmokeTest {
 
@@ -72,6 +82,8 @@ public final class SmokeTest {
     private static final int CLICKS_AT = 80;
     /** A plucked chicken's hurt time (10 ticks) is over by then, so only its regrowing feather stops a second pluck. */
     private static final int PLUCK_AGAIN_AT = CLICKS_AT + 15;
+    /** The player's hurt time from the cactus (10 ticks) is over by then. */
+    private static final int BERRY_BUSH_AT = CLICKS_AT + 13;
     private static final int EAT_AT = CLICKS_AT + 20;
     /** Raw beef takes 32 ticks to eat. */
     private static final int EAT_CHECK_AT = EAT_AT + 45;
@@ -89,6 +101,9 @@ public final class SmokeTest {
     private ServerLevel level;
     private BlockPos base;
     private ServerPlayer player;
+    /** What the server sent the player, since the last {@link #forgetPackets}. */
+    private EmbeddedChannel channel;
+    private EmbeddedChannel lastChannel;
     private Sheep sheep;
     private Sheep secondSheep;
     private Sheep hungrySheep;
@@ -102,6 +117,10 @@ public final class SmokeTest {
     private BlockPos badBricks;
     private BlockPos cactus;
     private BlockPos fire;
+    private BlockPos litCampfire;
+    private BlockPos unlitCampfire;
+    private BlockPos magma;
+    private BlockPos berryBush;
     private Turtle turtle;
     private AbstractBoat boat;
     private float boatDamage;
@@ -154,12 +173,15 @@ public final class SmokeTest {
             testBrickCracking();
             testOtherHand();
             testBrokenToolDrops();
+            testBrokenToolSettings();
             testNoDamage();
             testBadBricksEntry();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
         } else if (tick == CLICKS_AT + 2) {
             testTouchFire();
+        } else if (tick == BERRY_BUSH_AT) {
+            testTouchBerryBush();
         } else if (tick == PLUCK_AGAIN_AT) {
             testPluckingAgain();
         } else if (tick == EAT_AT) {
@@ -200,6 +222,7 @@ public final class SmokeTest {
 
         // The click tests: the player in the middle, the animals and blocks around them.
         player = spawnPlayer("SmokeTester", Vec3.atBottomCenterOf(base));
+        channel = lastChannel;
         sheep = spawnStill(EntityTypes.SHEEP, base.east(2));
         secondSheep = spawnStill(EntityTypes.SHEEP, base.south(2));
         hungrySheep = spawnStill(EntityTypes.SHEEP, base.offset(2, 0, 2));
@@ -221,6 +244,14 @@ public final class SmokeTest {
         fire = base.offset(-3, 0, 3);
         level.setBlockAndUpdate(fire.below(), Blocks.NETHERRACK.defaultBlockState());
         level.setBlockAndUpdate(fire, Blocks.FIRE.defaultBlockState());
+        litCampfire = base.offset(3, 0, -3);
+        level.setBlockAndUpdate(litCampfire, Blocks.CAMPFIRE.defaultBlockState());
+        unlitCampfire = base.offset(3, 0, 3);
+        level.setBlockAndUpdate(unlitCampfire, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
+        magma = base.offset(0, 0, -4);
+        level.setBlockAndUpdate(magma, Blocks.MAGMA_BLOCK.defaultBlockState());
+        berryBush = base.offset(-3, 0, 0);
+        level.setBlockAndUpdate(berryBush, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
 
         // A squid with a baby turtle, and a squid under a player's boat, each in their own glass tank.
         BlockPos turtleTank = buildTank(base.offset(16, 0, -4));
@@ -252,8 +283,10 @@ public final class SmokeTest {
     private void testSwordShearing() {
         hold(new ItemStack(Items.IRON_SWORD));
         float health = sheep.getHealth();
+        forgetPackets();
         interact(sheep);
         check("a sword shears a sheep", sheep.isSheared());
+        check("shearing with a sword sends wool particles", sentItemParticles());
         check("the sheared sheep drops wool", itemsNear(sheep, stack -> stack.is(ItemTags.WOOL)) > 0);
         check("shearing with a sword hurts the sheep", sheep.getHealth() < health);
         check("shearing uses sword durability", player.getMainHandItem().getDamageValue() == 1);
@@ -262,8 +295,10 @@ public final class SmokeTest {
     private void testFeatherPlucking() {
         hold(new ItemStack(Items.SHEARS));
         float health = chicken.getHealth();
+        forgetPackets();
         interact(chicken);
         check("shears pluck a feather off a chicken", itemsNear(chicken, stack -> stack.is(Items.FEATHER)) > 0);
+        check("plucking sends feather particles", sentItemParticles());
         check("plucking hurts the chicken", chicken.getHealth() < health);
         check("plucking uses shears durability", player.getMainHandItem().getDamageValue() == 1);
     }
@@ -324,6 +359,63 @@ public final class SmokeTest {
         hold(diamondRepaired);
         player.getMainHandItem().hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
         check("a broken sword repaired with diamonds drops a diamond", itemsNear(player, stack -> stack.is(Items.DIAMOND)) == 1);
+    }
+
+    /** brokenToolDrops: netherite drops scrap, the overrides and the drop chance work, and armor drops only when it's turned on. */
+    private void testBrokenToolSettings() {
+        MoreInteractionsConfig.BrokenToolDrops before = MoreInteractions.config().brokenToolDrops;
+        List<String> overridesBefore = new ArrayList<>(before.overrides);
+        int chanceBefore = before.chance;
+        boolean armorBefore = before.armor;
+
+        check("a broken netherite sword drops netherite scrap, not an ingot", dropsFromBreaking(Items.NETHERITE_SWORD, Items.NETHERITE_SCRAP) == 1
+                && countNear(player, stack -> stack.is(Items.NETHERITE_INGOT)) == 0);
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> config.brokenToolDrops.overrides = new ArrayList<>(List.of(
+                "minecraft:golden_sword -> minecraft:stick",
+                "minecraft:gold_ingot -> minecraft:gold_nugget",
+                "minecraft:iron_sword -> minecraft:air",
+                "Not an item!",
+                "minecraft:copper_ingot -> minecraft:no_such_item")));
+        BrokenToolDrops.loadOverrides();
+        check("a tool's own override wins over its material's", dropsFromBreaking(Items.GOLDEN_SWORD, Items.STICK) == 1
+                && countNear(player, stack -> stack.is(Items.GOLD_NUGGET)) == 0);
+        check("a material's override replaces the material", dropsFromBreaking(Items.GOLDEN_PICKAXE, Items.GOLD_NUGGET) == 1);
+        check("an override to minecraft:air drops nothing", dropsFromBreaking(Items.IRON_SWORD, Items.IRON_INGOT) == 0);
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.brokenToolDrops.overrides = overridesBefore;
+            config.brokenToolDrops.chance = 0;
+        });
+        BrokenToolDrops.loadOverrides();
+        check("with chance = 0 a broken tool drops nothing", dropsFromBreaking(Items.IRON_AXE, Items.IRON_INGOT) == 0);
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.brokenToolDrops.chance = 100;
+            config.brokenToolDrops.armor = false;
+        });
+        check("broken armor drops nothing while brokenToolDrops.armor is off", dropsFromBreaking(EquipmentSlot.HEAD, Items.GOLDEN_HELMET, Items.GOLD_INGOT) == 0
+                && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> config.brokenToolDrops.armor = true);
+        check("broken armor drops its material with brokenToolDrops.armor on", dropsFromBreaking(EquipmentSlot.FEET, Items.IRON_BOOTS, Items.IRON_INGOT) == 1);
+
+        Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.brokenToolDrops.chance = chanceBefore;
+            config.brokenToolDrops.armor = armorBefore;
+        });
+    }
+
+    /** Breaks a worn {@code tool} in the main hand, and counts the {@code drop} items it left behind. */
+    private int dropsFromBreaking(Item tool, Item drop) {
+        return dropsFromBreaking(EquipmentSlot.MAINHAND, tool, drop);
+    }
+
+    /** Breaks a worn {@code item} in {@code slot}, the way vanilla wears out tools and armor, and counts the {@code drop} items it left behind. */
+    private int dropsFromBreaking(EquipmentSlot slot, Item item, Item drop) {
+        int before = countNear(player, stack -> stack.is(drop));
+        player.setItemSlot(slot, worn(item));
+        player.getItemBySlot(slot).hurtAndBreak(1, player, slot);
+        return countNear(player, stack -> stack.is(drop)) - before;
     }
 
     /** With the damage settings at 0 the interactions still work, without hurting anyone. */
@@ -403,12 +495,31 @@ public final class SmokeTest {
         punch(fire, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
         check("punching fire sets you on fire", player.getRemainingFireTicks() > 0);
         player.clearFire();
+        check("punching a lit campfire sets you on fire", punchSetsOnFire(litCampfire));
+        check("punching an unlit campfire doesn't", !punchSetsOnFire(unlitCampfire));
+        check("punching magma sets you on fire", punchSetsOnFire(magma));
+    }
+
+    private boolean punchSetsOnFire(BlockPos pos) {
+        punch(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+        punch(pos, ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK);
+        boolean burning = player.getRemainingFireTicks() > 0;
+        player.clearFire();
+        return burning;
+    }
+
+    private void testTouchBerryBush() {
+        hold(ItemStack.EMPTY);
+        float health = player.getHealth();
+        punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+        check("punching a sweet berry bush hurts", player.getHealth() < health);
     }
 
     private void startEating() {
         Balm.config().updateLocalConfig(MoreInteractionsConfig.class, config -> config.foodPoisoning.chance = 100);
         player.getFoodData().setFoodLevel(10);
         hold(new ItemStack(Items.BEEF, 4));
+        forgetPackets();
         player.connection.handleUseItem(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, ++sequence, player.getYRot(), player.getXRot()));
         check("the player starts eating raw beef", player.isUsingItem());
     }
@@ -416,6 +527,9 @@ public final class SmokeTest {
     private void checkFoodPoisoning() {
         check("the raw beef was eaten", player.getMainHandItem().getCount() == 3);
         check("raw beef gives food poisoning (Hunger)", player.hasEffect(MobEffects.HUNGER));
+        check("food poisoning shows a message above the hotbar", sent(ClientboundSystemChatPacket.class, packet -> packet.overlay()
+                && packet.content().getContents() instanceof TranslatableContents message && message.getKey().equals(FoodPoisoning.MESSAGE)));
+        check("food poisoning plays a sound", sent(ClientboundSoundPacket.class, packet -> packet.getSound().value() == SoundEvents.FOX_SPIT));
     }
 
     private void checkSquids() {
@@ -447,7 +561,7 @@ public final class SmokeTest {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer mock = new ServerPlayer(server, level, profile, cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        lastChannel = new EmbeddedChannel(connection);
         server.getPlayerList().placeNewPlayer(connection, mock, cookie);
         mock.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         confirmTeleport(mock);
@@ -528,6 +642,25 @@ public final class SmokeTest {
 
     private void punch(BlockPos pos, ServerboundPlayerActionPacket.Action action) {
         player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(action, pos, Direction.UP, ++sequence));
+    }
+
+    private void forgetPackets() {
+        channel.outboundMessages().clear();
+    }
+
+    /** Whether the server sent the player a {@code type} packet that passes {@code filter}, since {@link #forgetPackets}. */
+    private <P> boolean sent(Class<P> type, Predicate<P> filter) {
+        return channel.outboundMessages().stream().anyMatch(message -> type.isInstance(message) && filter.test(type.cast(message)));
+    }
+
+    private boolean sentItemParticles() {
+        return sent(ClientboundLevelParticlesPacket.class, packet -> packet.particle().getType() == ParticleTypes.ITEM);
+    }
+
+    /** How many items pass {@code filter} on the ground around {@code center}, counting every stack's size. */
+    private int countNear(Entity center, Predicate<ItemStack> filter) {
+        return level.getEntitiesOfClass(ItemEntity.class, center.getBoundingBox().inflate(1.5), item -> filter.test(item.getItem()))
+                .stream().mapToInt(item -> item.getItem().getCount()).sum();
     }
 
     private int itemsNear(Entity center, Predicate<ItemStack> filter) {

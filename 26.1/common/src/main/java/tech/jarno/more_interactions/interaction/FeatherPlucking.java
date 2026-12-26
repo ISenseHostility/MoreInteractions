@@ -1,5 +1,7 @@
 package tech.jarno.more_interactions.interaction;
 
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -60,6 +62,8 @@ public final class FeatherPlucking {
 
             level.playSound(null, chicken, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.3f);
             chicken.spawnAtLocation(serverLevel, new ItemStack(Items.FEATHER), 1.0f);
+            serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.FEATHER),
+                    chicken.getX(), chicken.getY(0.6), chicken.getZ(), 8, 0.2, 0.15, 0.2, 0.05);
             chicken.gameEvent(GameEvent.SHEAR, player);
 
             if (config.damage > 0) {

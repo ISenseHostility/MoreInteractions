@@ -1,6 +1,9 @@
 package tech.jarno.more_interactions.interaction;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -10,8 +13,14 @@ import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
-/** Eating raw meat or fish can give you food poisoning: the Hunger effect. */
+/**
+ * Eating raw meat or fish can give you food poisoning: the Hunger effect. A message and a sound tell it apart from
+ * the Hunger some foods give by themselves. Both come from vanilla, so players without the mod get them too.
+ */
 public final class FoodPoisoning {
+
+    /** The message's translation key. The English text comes along for players without the mod. */
+    public static final String MESSAGE = "more_interactions.food_poisoning";
 
     private FoodPoisoning() {
     }
@@ -30,6 +39,12 @@ public final class FoodPoisoning {
         }
 
         player.addEffect(new MobEffectInstance(MobEffects.HUNGER, duration, amplifier));
+        if (config.message) {
+            player.displayClientMessage(Component.translatableWithFallback(MESSAGE, "You got food poisoning from %s", food.getHoverName()), true);
+        }
+        if (config.sound) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FOX_SPIT, SoundSource.PLAYERS, 1.0f, 0.7f);
+        }
     }
 
     /**
