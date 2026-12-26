@@ -33,7 +33,6 @@ const features = ['sword-shearing', 'feather-plucking', 'food-poisoning', 'squid
 
 const badges = [
   ['curseforge', 'platform', { platform: 'curseforge' }],
-  ['modrinth', 'platform', { platform: 'modrinth' }],
   ['github', 'platform', { platform: 'github' }],
   ['fabric', 'loader', { loader: 'fabric' }],
   ['forge', 'loader', { loader: 'forge' }],

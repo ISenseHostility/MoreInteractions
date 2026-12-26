@@ -2,7 +2,6 @@ plugins {
     id 'multiloader-loader'
     id 'net.minecraftforge.gradle'
     id 'net.darkhax.curseforgegradle'
-    id 'com.modrinth.minotaur'
 }
 
 minecraft {
@@ -54,7 +53,6 @@ tasks.named('jar') {
 
 ext {
     publishLoaderName = 'Forge'
-    publishLoaders = ['forge']
     curseforgeLoaders = ['Forge']
     publishJar = tasks.named('jar').get()
     requiredMods = ['balm']

@@ -1,13 +1,13 @@
 name: publish-release
 # Publishes the versions in <minecraft>/gradle.properties (1.20.1, 1.21.1, 26.1, 26.2, 26.3, 26.4) to
-# CurseForge and Modrinth, then tags the commit and makes a GitHub release with the jars.
+# CurseForge, then tags the commit and makes a GitHub release with the jars.
 #
 # Before the first run, set up (Settings > Secrets and variables > Actions):
-#   secrets    CURSEFORGE_TOKEN   https://legacy.curseforge.com/account/api-tokens
-#              MODRINTH_TOKEN     https://modrinth.com/settings/pats (scopes: Create versions, and Write projects
-#                                 to update the description)
-#   variables  CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID
-#              (or put the ids in curseforge_project_id / modrinth_project_id in each gradle.properties)
+#   secret     CURSEFORGE_TOKEN        https://legacy.curseforge.com/account/api-tokens
+#   variable   CURSEFORGE_PROJECT_ID   (or put the id in curseforge_project_id in each gradle.properties)
+#
+# CurseForge has no API for the project description: paste curseforge.html into the project's
+# description editor (HTML mode) when it changes.
 #
 # To release: raise `version` in <minecraft>/gradle.properties, add a "## <version>" section to
 # CHANGELOG.md, push, then run this workflow.
@@ -42,18 +42,12 @@ on:
         type: boolean
         default: true
       sites:
-        description: 'Publish to (pick one site to retry a failed upload, or only make the GitHub release)'
+        description: 'Publish to (to retry a failed upload, pick only the loaders that failed)'
         type: choice
         options:
-          - curseforge and modrinth
           - curseforge
-          - modrinth
           - GitHub release only (no uploads)
-        default: curseforge and modrinth
-      modrinth_page:
-        description: 'Update the Modrinth description from modpage.md'
-        type: boolean
-        default: true
+        default: curseforge
       github_release:
         description: 'Tag the commit and make a GitHub release'
         type: boolean
@@ -90,9 +84,7 @@ jobs:
           SITES: ${{ inputs.sites }}
           GITHUB_RELEASE: ${{ inputs.github_release }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
 
   smoketest:
     name: Smoke test
@@ -147,14 +139,12 @@ jobs:
           for site in $SITES; do
             tasks+=(":$LOADER:$site")
           done
-          ./gradlew "${tasks[@]}" "-Pcurseforge_project_id=$CURSEFORGE_PROJECT_ID" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID"
+          ./gradlew "${tasks[@]}" "-Pcurseforge_project_id=$CURSEFORGE_PROJECT_ID"
         env:
           LOADER: ${{ matrix.loader }}
           SITES: ${{ matrix.tasks }}
           CURSEFORGE_PROJECT_ID: ${{ matrix.curseforge_id }}
-          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
@@ -163,20 +153,6 @@ jobs:
             ${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*.jar
             !${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-sources.jar
           if-no-files-found: error
-      # The files are already up at this point, so a failed description update only warns:
-      # it must not stop the GitHub release, and re-running this job would upload the files again.
-      - name: Update the Modrinth description
-        if: matrix.sync_page && inputs.modrinth_page
-        continue-on-error: true
-        run: |
-          ./gradlew ":$LOADER:modrinthSyncBody" "-Pmodrinth_project_id=$MODRINTH_PROJECT_ID" || {
-            echo "::warning::Couldn't update the Modrinth description. The MODRINTH_TOKEN needs the 'Write projects' scope. Run the update-modrinth-page workflow once that's fixed."
-            exit 1
-          }
-        env:
-          LOADER: ${{ matrix.loader }}
-          MODRINTH_PROJECT_ID: ${{ matrix.modrinth_id }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
 
   github-release:
     name: GitHub release ${{ matrix.version }}

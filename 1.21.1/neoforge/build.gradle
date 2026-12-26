@@ -2,7 +2,6 @@ plugins {
     id 'multiloader-loader'
     id 'net.neoforged.moddev'
     id 'net.darkhax.curseforgegradle'
-    id 'com.modrinth.minotaur'
 }
 
 neoForge {
@@ -38,7 +37,6 @@ dependencies {
 
 ext {
     publishLoaderName = 'NeoForge'
-    publishLoaders = ['neoforge']
     curseforgeLoaders = ['NeoForge']
     publishJar = tasks.named('jar').get()
     requiredMods = ['balm']

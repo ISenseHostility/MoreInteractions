@@ -5,10 +5,9 @@
 [![Minecraft 1.20.1 | 1.21.1 | 26.1–26.4](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1%20%7C%2026.1%E2%80%9326.4-a8e05a?style=for-the-badge&labelColor=24160f)](#installation)
 [![Fabric | Forge | NeoForge](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-ffd453?style=for-the-badge&labelColor=24160f)](#installation)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/MoreInteractions?style=for-the-badge&label=Release&labelColor=24160f&color=f9a26c)](https://github.com/ISenseHostility/MoreInteractions/tags)
-[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-f9a26c?style=for-the-badge&labelColor=24160f)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f9a26c?style=for-the-badge&labelColor=24160f)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/more_interactions"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
-<a href="https://modrinth.com/mod/6CfhR7Up"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
 <br>
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
@@ -69,7 +68,7 @@ The interactions use tool durability the vanilla way (Unbreaking applies, nothin
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
 
-Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) or [Modrinth](https://modrinth.com/mod/6CfhR7Up) and put it in your `mods` folder together with its dependencies:
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) and put it in your `mods` folder together with its dependencies:
 
 | Minecraft | Loader | Also needs |
 | --- | --- | --- |
@@ -233,13 +232,14 @@ The script takes the loader, Balm and Fabric API versions from the project's `gr
 
 **Releasing**
 
-Releases go to CurseForge and Modrinth through the [publish-release](.github/workflows/publish-release.yml) workflow:
+Releases go to CurseForge through the [publish-release](.github/workflows/publish-release.yml) workflow:
 
-1. One-time setup: add the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and the project ids as the `CURSEFORGE_PROJECT_ID` and `MODRINTH_PROJECT_ID` repository variables (or as `curseforge_project_id` and `modrinth_project_id` in each `gradle.properties`).
+1. One-time setup: add the `CURSEFORGE_TOKEN` repository secret, and the project id as the `CURSEFORGE_PROJECT_ID` repository variable (or as `curseforge_project_id` in each `gradle.properties`).
 2. Raise `version` in the `gradle.properties` of each Minecraft version to release (`1.20.1/`, `1.21.1/`, `26.1/` ...), and add a `## <version>` section with the notes to [CHANGELOG.md](CHANGELOG.md).
-3. Run **publish-release** from the Actions tab. It checks everything first and runs the smoke tests of every version and loader it is about to publish. Only when they all pass does it build and upload every loader, update the Modrinth description from [modpage.md](modpage.md), and tag the commit with a GitHub release holding the jars.
+3. Run **publish-release** from the Actions tab. It checks everything first and runs the smoke tests of every version and loader it is about to publish. Only when they all pass does it build and upload every loader, and tag the commit with a GitHub release holding the jars. If an upload fails, run it again with only the loaders that failed.
+4. When the description changed, paste [curseforge.html](curseforge.html) into the CurseForge project's description editor (HTML mode): CurseForge has no API for it.
 
-To publish locally instead, set the two tokens as environment variables and run `./gradlew :fabric:curseforge :fabric:modrinth` (or `forge`, `neoforge`) in a version folder.
+To publish locally instead, set the `CURSEFORGE_TOKEN` environment variable and run `./gradlew :fabric:curseforge` (or `forge`, `neoforge`) in a version folder.
 
 **Project layout**
 
@@ -252,8 +252,8 @@ To publish locally instead, set the two tokens as environment variables and run 
 | `*/common/` | All the gameplay code, the config, the tags and the shared mixins, and the smoke test (in `src/smoketest`) |
 | `*/fabric/`, `*/forge/`, `*/neoforge/` | Entrypoints that hand each loader's events to the common code |
 | [`branding/`](branding) | Logo, icon, banner, headers, feature tiles and badges, drawn in code ([how to render them](branding/README.md)) |
-| [`.github/workflows/`](.github/workflows) | Builds every pull request, runs the smoke tests, and publishes releases to CurseForge and Modrinth |
-| [`CHANGELOG.md`](CHANGELOG.md), [`modpage.md`](modpage.md), [`curseforge.html`](curseforge.html) | Release notes and the mod pages for Modrinth and CurseForge |
+| [`.github/workflows/`](.github/workflows) | Builds every pull request, runs the smoke tests, and publishes releases to CurseForge |
+| [`CHANGELOG.md`](CHANGELOG.md), [`curseforge.html`](curseforge.html) | Release notes and the CurseForge mod page |
 
 <a name="changelog"></a>
 <img src="branding/headers/changelog.png" alt="Changelog" width="100%">
@@ -265,6 +265,6 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in every version.
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/MoreInteractions/issues). Please include your Minecraft version, mod loader and a log if something crashed.
 
-More Interactions is © ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
+More Interactions is © ISenseHostility and released under the [MIT License](LICENSE).
 
 <img src="branding/footer.png" alt="Have fun out there!" width="100%">

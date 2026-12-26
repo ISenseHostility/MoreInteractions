@@ -54,7 +54,7 @@ if (providers.gradleProperty('smoketest').isPresent()) {
     tasks.named('jar', Jar) {
         archiveClassifier = 'smoketest'
     }
-    tasks.matching { it.name in ['curseforge', 'modrinth', 'modrinthSyncBody'] }.configureEach {
+    tasks.matching { it.name == 'curseforge' }.configureEach {
         doFirst {
             throw new GradleException('This is a smoke test build (-Psmoketest). Build without it to publish.')
         }

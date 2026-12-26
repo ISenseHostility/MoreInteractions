@@ -31,7 +31,7 @@ repositories {
     }
 }
 
-// The shared README, changelog, mod page and license live in the repository root, one level up.
+// The shared changelog and license live in the repository root, one level up.
 ext.repoFile = { String name -> rootProject.file("../${name}") }
 
 ['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->

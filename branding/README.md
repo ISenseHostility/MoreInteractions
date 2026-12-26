@@ -1,6 +1,6 @@
 # Branding
 
-Every image used by the README, the CurseForge description and the Modrinth page,
+Every image used by the README and the CurseForge description,
 plus the in-game mod icon. They're drawn in code: each image is a small HTML page
 that paints pixel art on a canvas, and `render.js` screenshots them to PNG with
 headless Chromium.

@@ -2,7 +2,6 @@ plugins {
     id 'multiloader-loader'
     id 'net.fabricmc.fabric-loom'
     id 'net.darkhax.curseforgegradle'
-    id 'com.modrinth.minotaur'
 }
 
 apply from: rootProject.file('repositories.gradle')
@@ -38,7 +37,6 @@ loom {
 
 ext {
     publishLoaderName = 'Fabric'
-    publishLoaders = ['fabric']
     curseforgeLoaders = ['Fabric']
     publishJar = tasks.named('jar').get()
     requiredMods = ['fabric-api', 'balm']

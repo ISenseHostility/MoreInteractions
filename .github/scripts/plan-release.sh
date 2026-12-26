@@ -4,13 +4,13 @@
 # Reads (all from the environment):
 #   MINECRAFT        "all" or one Minecraft version folder, e.g. "1.21.1"
 #   LOADERS          the loaders to publish, space separated, e.g. "fabric forge neoforge"
-#   SITES            "curseforge and modrinth", "curseforge", "modrinth", or "GitHub release only (no uploads)"
+#   SITES            "curseforge", or "GitHub release only (no uploads)"
 #   GITHUB_RELEASE   "true" to tag the commit and make a GitHub release
-#   CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID   repository variables; override gradle.properties
-#   CURSEFORGE_TOKEN, MODRINTH_TOKEN             repository secrets; only checked for being set
+#   CURSEFORGE_PROJECT_ID   repository variable; overrides gradle.properties
+#   CURSEFORGE_TOKEN        repository secret; only checked for being set
 #
 # Writes to $GITHUB_OUTPUT (or prints, when run locally):
-#   matrix    {"include": [{minecraft, version, loader, tasks, curseforge_id, modrinth_id, sync_page}]}
+#   matrix    {"include": [{minecraft, version, loader, tasks, curseforge_id}]}
 #   releases  {"include": [{minecraft, version}]}
 set -euo pipefail
 
@@ -38,7 +38,6 @@ fi
 
 entries='[]'
 releases='[]'
-page_synced=false
 
 for mc in "${versions[@]}"; do
     props="$mc/gradle.properties"
@@ -49,7 +48,6 @@ for mc in "${versions[@]}"; do
 
     version=$(prop "$props" version)
     curseforge_id=${CURSEFORGE_PROJECT_ID:-$(prop "$props" curseforge_project_id)}
-    modrinth_id=${MODRINTH_PROJECT_ID:-$(prop "$props" modrinth_project_id)}
 
     tasks=''
     if [[ "$SITES" == *curseforge* ]]; then
@@ -61,45 +59,30 @@ for mc in "${versions[@]}"; do
             tasks+=' curseforge'
         fi
     fi
-    if [[ "$SITES" == *modrinth* ]]; then
-        if [[ -z "$modrinth_id" ]]; then
-            fail "$mc: no Modrinth project id. Set modrinth_project_id in $props or the MODRINTH_PROJECT_ID repository variable."
-        elif [[ -z "${MODRINTH_TOKEN:-}" ]]; then
-            fail "$mc: the MODRINTH_TOKEN secret is not set."
-        else
-            tasks+=' modrinth'
-        fi
-    fi
 
     if ! grep -Eq "^##[[:space:]]+${version//./\\.}[[:space:]]*$" CHANGELOG.md; then
         fail "$mc: CHANGELOG.md has no '## $version' section. Add the release notes for $version first."
     fi
 
-    # A full release of a version that was already released would upload the same files again.
-    # Publishing to one site is allowed, to retry an upload that failed.
     if [[ -z "$tasks" && "$GITHUB_RELEASE" != true ]]; then
-        fail "Nothing to do: pick a site to publish to, or turn on the GitHub release."
+        fail "Nothing to do: publish to CurseForge, or turn on the GitHub release."
     fi
 
-    if [[ "$SITES" == 'curseforge and modrinth' ]] && git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null 2>&1; then
-        fail "$mc: v$version is already released. Raise the version in $props (and add it to CHANGELOG.md), or publish to one site to retry a failed upload."
+    # The tag is only made once every upload worked, so a tagged version would upload the same files again.
+    # To retry a failed upload, run again with only the loaders that failed: the tag isn't there yet.
+    if [[ -n "$tasks" ]] && git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null 2>&1; then
+        fail "$mc: v$version is already released. Raise the version in $props (and add it to CHANGELOG.md)."
     fi
 
     # The loaders this Minecraft version has, from its settings.gradle.
     available=$(grep -E "^[[:space:]]*include" "$mc/settings.gradle" | grep -oE "'[a-z]+'" | tr -d "'" | tr '\n' ' ')
     for loader in $LOADERS; do
         [[ " $available " == *" $loader "* ]] || continue
-        sync_page=false
-        if [[ "$tasks" == *modrinth* && "$page_synced" == false ]]; then
-            sync_page=true
-            page_synced=true
-        fi
         entries=$(jq -c \
             --arg minecraft "$mc" --arg version "$version" --arg loader "$loader" \
-            --arg tasks "${tasks# }" --arg curseforge_id "$curseforge_id" --arg modrinth_id "$modrinth_id" \
-            --argjson sync_page "$sync_page" \
+            --arg tasks "${tasks# }" --arg curseforge_id "$curseforge_id" \
             '. + [{minecraft: $minecraft, version: $version, loader: $loader, tasks: $tasks,
-                   curseforge_id: $curseforge_id, modrinth_id: $modrinth_id, sync_page: $sync_page}]' <<< "$entries")
+                   curseforge_id: $curseforge_id}]' <<< "$entries")
     done
 
     if [[ "$GITHUB_RELEASE" == true ]]; then
