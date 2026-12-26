@@ -51,11 +51,11 @@
 <tbody>
 <tr><td><code>shearWithSword</code></td><td><code>enabled</code> (true), <code>damage</code> (1.0)</td><td>Swords shear sheep, and how much that hurts the sheep.</td></tr>
 <tr><td><code>pluckFeathers</code></td><td><code>enabled</code> (true), <code>damage</code> (1.0), <code>regrowSeconds</code> (60)</td><td>Shears pluck chickens, how much that hurts the chicken, and how long until it can be plucked again.</td></tr>
-<tr><td><code>foodPoisoning</code></td><td><code>enabled</code> (true), <code>chance</code> (50), <code>durationSeconds</code> (20), <code>severity</code> (AUTO)</td><td>Food poisoning from raw food. Severity is <code>WEAK</code>, <code>MILD</code> or <code>SEVERE</code> (Hunger I to III); <code>AUTO</code> follows the difficulty.</td></tr>
+<tr><td><code>foodPoisoning</code></td><td><code>enabled</code> (true), <code>chance</code> (50), <code>durationSeconds</code> (20), <code>severity</code> (AUTO), <code>message</code> (true), <code>sound</code> (true)</td><td>Food poisoning from raw food. Severity is <code>WEAK</code>, <code>MILD</code> or <code>SEVERE</code> (Hunger I to III); <code>AUTO</code> follows the difficulty. The message above the hotbar and the sound tell you when it hits.</td></tr>
 <tr><td><code>squids</code></td><td><code>attackBabyTurtles</code> (true), <code>attackBoats</code> (true), <code>damage</code> (3.0), <code>breakBoats</code> (true), <code>breakChestBoats</code> (false)</td><td>Squids hunting turtles and boats, how hard they bite, and whether bites can break boats (and boats with a chest) or only rock them.</td></tr>
-<tr><td><code>touchFire</code></td><td><code>enabled</code> (true), <code>burnSeconds</code> (4)</td><td>Punching fire sets you on fire, and for how long.</td></tr>
-<tr><td><code>touchCactus</code></td><td><code>enabled</code> (true), <code>damage</code> (2.0)</td><td>Punching a cactus hurts, and how much.</td></tr>
-<tr><td><code>brokenToolDrops</code></td><td><code>enabled</code> (true)</td><td>Broken tools drop a piece of their material.</td></tr>
+<tr><td><code>touchFire</code></td><td><code>enabled</code> (true), <code>burnSeconds</code> (4)</td><td>Punching something hot (fire, a lit campfire, magma) sets you on fire, and for how long.</td></tr>
+<tr><td><code>touchCactus</code></td><td><code>enabled</code> (true), <code>damage</code> (2.0)</td><td>Punching something prickly (a cactus, sweet berry bush or pointed dripstone) hurts, and how much.</td></tr>
+<tr><td><code>brokenToolDrops</code></td><td><code>enabled</code> (true), <code>chance</code> (100), <code>armor</code> (false), <code>overrides</code> (netherite ingot to scrap)</td><td>Broken tools drop a piece of their material, how often (in percent), and whether broken armor does too. Change what drops with <code>"&lt;material or tool&gt; -&gt; &lt;item&gt;"</code>; <code>minecraft:air</code> drops nothing.</td></tr>
 <tr><td><code>crackBricks</code></td><td><code>enabled</code> (true), <code>bricks</code> (the vanilla bricks)</td><td>Pickaxes crack bricks. Add your own as <code>"&lt;block&gt; -&gt; &lt;cracked block&gt;"</code>.</td></tr>
 </tbody>
 </table>
@@ -64,13 +64,14 @@
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/datapacks.png" alt="Tags &amp; datapacks" width="800" /></p>
 
-<p>Which items and mobs take part is decided by tags, so datapacks and modpacks can add their own:</p>
+<p>Which items, mobs and blocks take part is decided by tags, so datapacks and modpacks can add their own:</p>
 <ul>
 <li><code>more_interactions:is_sword</code>, <code>is_shears</code> and <code>is_pickaxe</code> (items): the tools for shearing, plucking and cracking.</li>
 <li><code>more_interactions:gives_food_poisoning</code> (items): the food that can make you sick.</li>
 <li><code>more_interactions:is_sheep</code> and <code>is_chicken</code> (entity types): the mobs you can shear and pluck.</li>
+<li><code>more_interactions:burns_when_punched</code> and <code>hurts_when_punched</code> (blocks): what sets you on fire or hurts when you punch it.</li>
 </ul>
-<p>Swords, shears and pickaxes from other mods are usually recognised without any changes. The tags decide for every vanilla item and mob, so <code>"replace": true</code> can also take them out, for example to keep wooden swords from shearing.</p>
+<p>Swords, shears and pickaxes from other mods are usually recognised without any changes. The tags decide for every vanilla item, mob and block, so <code>"replace": true</code> can also take them out, for example to keep wooden swords from shearing.</p>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/MoreInteractions/HEAD/branding/headers/faq.png" alt="FAQ" width="800" /></p>
 
