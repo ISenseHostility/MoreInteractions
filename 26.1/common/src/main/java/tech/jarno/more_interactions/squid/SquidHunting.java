@@ -1,5 +1,6 @@
 package tech.jarno.more_interactions.squid;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +10,8 @@ import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
@@ -87,6 +90,11 @@ public final class SquidHunting {
     }
 
     private static boolean mayBreak(AbstractBoat boat, MoreInteractionsConfig.Squids config) {
-        return config.breakBoats && (config.breakChestBoats || !(boat instanceof ContainerEntity));
+        return config.breakBoats && (config.breakChestBoats || !(boat instanceof ContainerEntity)) && mobsMayGrief(boat.level());
+    }
+
+    /** The mobGriefing game rule: when it's off, mobs leave everything players built alone. */
+    private static boolean mobsMayGrief(Level level) {
+        return !(level instanceof ServerLevel serverLevel) || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING);
     }
 }

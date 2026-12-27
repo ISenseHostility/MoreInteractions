@@ -18,7 +18,8 @@ import java.util.Map;
 
 /**
  * A tool that breaks drops one piece of the material it was made from, or what brokenToolDrops.overrides
- * puts in its place. With brokenToolDrops.armor on, so does armor.
+ * puts in its place. With brokenToolDrops.armor on, so does armor. Anything else that wears out, like a fishing
+ * rod or a shield, only drops something when it has an override of its own.
  */
 public final class BrokenToolDrops {
 
@@ -53,9 +54,11 @@ public final class BrokenToolDrops {
         if (!(player.level() instanceof ServerLevel level) || !config.enabled) {
             return;
         }
-        // Tools and weapons, and armor if it's turned on. Shields and elytra can be repaired too, but they aren't made "of" their material.
+        // Tools and weapons, and armor if it's turned on. Shields can be repaired too, but they aren't made "of" their
+        // material: like fishing rods and bows, they only drop what an override of their own says.
         boolean isTool = tool.has(DataComponents.TOOL) || tool.has(DataComponents.WEAPON);
-        if (!isTool && !(config.armor && isArmor(tool))) {
+        boolean drops = isTool || (isArmor(tool) ? config.armor : OVERRIDES.pairs(config.overrides).containsKey(tool.getItem()));
+        if (!drops) {
             return;
         }
         if (config.chance < 100 && player.getRandom().nextInt(100) >= config.chance) {

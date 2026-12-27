@@ -9,6 +9,8 @@ import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
 
@@ -87,6 +89,11 @@ public final class SquidHunting {
     }
 
     private static boolean mayBreak(Boat boat, MoreInteractionsConfig.Squids config) {
-        return config.breakBoats && (config.breakChestBoats || !(boat instanceof ContainerEntity));
+        return config.breakBoats && (config.breakChestBoats || !(boat instanceof ContainerEntity)) && mobsMayGrief(boat.level());
+    }
+
+    /** The mobGriefing game rule: when it's off, mobs leave everything players built alone. */
+    private static boolean mobsMayGrief(Level level) {
+        return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 }

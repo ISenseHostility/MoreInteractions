@@ -94,7 +94,7 @@ public class MoreInteractionsConfig {
         @Comment("Damage done by one squid bite, in half hearts. A boat breaks when it takes more than 4 damage in a short time.")
         public float damage = 3.0f;
 
-        @Comment("Squid bites can break a boat. When false, bites only rock the boat.")
+        @Comment("Squid bites can break a boat. When false, or when the mobGriefing game rule is off, bites only rock the boat.")
         public boolean breakBoats = true;
 
         @Comment("Squid bites can also break a boat or raft with a chest, which spills its cargo into the water. Needs breakBoats.")
@@ -128,7 +128,7 @@ public class MoreInteractionsConfig {
         public boolean armor = false;
 
         @NestedType(String.class)
-        @Comment("What drops instead of the material, as \"<material or tool> -> <item>\". A tool's own entry wins over its material's, and \"-> minecraft:air\" drops nothing.")
+        @Comment("What drops instead of the material, as \"<material or tool> -> <item>\". A tool's own entry wins over its material's, and \"-> minecraft:air\" drops nothing. Things without a material, like a fishing rod or a shield, drop something only with an entry of their own.")
         public List<String> overrides = new ArrayList<>(List.of(
                 "minecraft:netherite_ingot -> minecraft:netherite_scrap"
         ));

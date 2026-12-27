@@ -35,8 +35,10 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -48,6 +50,7 @@ import tech.jarno.more_interactions.MoreInteractionsConfig;
 import tech.jarno.more_interactions.interaction.BrickCracking;
 import tech.jarno.more_interactions.interaction.BrokenToolDrops;
 import tech.jarno.more_interactions.interaction.FoodPoisoning;
+import tech.jarno.more_interactions.squid.SquidHunting;
 import tech.jarno.more_interactions.mixin.SmokeTestConnectionAccessor;
 
 import java.nio.file.Files;
@@ -167,6 +170,7 @@ public final class SmokeTest {
             testBrokenToolSettings();
             testNoDamage();
             testBadBricksEntry();
+            testMobGriefing();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
         } else if (tick == CLICKS_AT + 2) {
@@ -356,6 +360,11 @@ public final class SmokeTest {
                 "minecraft:golden_sword -> minecraft:stick",
                 "minecraft:gold_ingot -> minecraft:gold_nugget",
                 "minecraft:iron_sword -> minecraft:air",
+                "minecraft:fishing_rod -> minecraft:string",
+                "minecraft:bow -> minecraft:bone",
+                "minecraft:flint_and_steel -> minecraft:flint",
+                "minecraft:shield -> minecraft:leather",
+                "minecraft:leather_helmet -> minecraft:rabbit_hide",
                 "Not an item!",
                 "minecraft:diamond -> minecraft:no_such_item")));
         BrokenToolDrops.loadOverrides();
@@ -363,6 +372,12 @@ public final class SmokeTest {
                 && countNear(player, stack -> stack.is(Items.GOLD_NUGGET)) == 0);
         check("a material's override replaces the material", dropsFromBreaking(Items.GOLDEN_PICKAXE, Items.GOLD_NUGGET) == 1);
         check("an override to minecraft:air drops nothing", dropsFromBreaking(Items.IRON_SWORD, Items.IRON_INGOT) == 0);
+        check("an override works for a fishing rod, which has no material of its own", dropsFromBreaking(Items.FISHING_ROD, Items.STRING) == 1);
+        check("an override works for a bow", dropsFromBreaking(Items.BOW, Items.BONE) == 1);
+        check("an override works for a flint and steel", dropsFromBreaking(Items.FLINT_AND_STEEL, Items.FLINT) == 1);
+        check("an override works for a shield", dropsFromBreaking(EquipmentSlot.OFFHAND, Items.SHIELD, Items.LEATHER) == 1);
+        check("an override for armor waits for brokenToolDrops.armor", dropsFromBreaking(EquipmentSlot.HEAD, Items.LEATHER_HELMET, Items.RABBIT_HIDE) == 0
+                && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
 
         Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> {
             config.brokenToolDrops.overrides = overridesBefore;
@@ -379,6 +394,9 @@ public final class SmokeTest {
                 && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
         Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> config.brokenToolDrops.armor = true);
         check("broken armor drops its material with brokenToolDrops.armor on", dropsFromBreaking(EquipmentSlot.FEET, Items.IRON_BOOTS, Items.IRON_INGOT) == 1);
+        // The overrides are the default ones again, and the drop chance is 100%.
+        check("a broken shield without an override drops nothing", dropsFromBreaking(EquipmentSlot.OFFHAND, Items.SHIELD, Items.OAK_PLANKS) == 0
+                && player.getOffhandItem().isEmpty());
 
         Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> {
             config.brokenToolDrops.chance = chanceBefore;
@@ -464,6 +482,24 @@ public final class SmokeTest {
         BrickCracking.loadBricks();
     }
 
+    /** With the mobGriefing game rule off, a squid's bites (set to break a boat at once) only rock a boat. */
+    private void testMobGriefing() {
+        Boat target = spawn(EntityType.BOAT, base.offset(0, 0, 6));
+        level.getGameRules().getRule(GameRules.RULE_MOBGRIEFING).set(false, server);
+        bite(target);
+        bite(target);
+        check("with mobGriefing off a squid's bites rock a boat", target.getDamage() > 0);
+        check("with mobGriefing off a squid's bites don't break a boat", !target.isRemoved());
+        level.getGameRules().getRule(GameRules.RULE_MOBGRIEFING).set(true, server);
+        bite(target);
+        check("with mobGriefing on a squid's bites break a boat", target.isRemoved());
+        target.discard();
+    }
+
+    private void bite(Boat target) {
+        target.hurt(level.damageSources().mobAttack(scaredSquid), SquidHunting.biteDamage(target));
+    }
+
     private void testTouchCactus() {
         hold(ItemStack.EMPTY);
         float health = player.getHealth();
@@ -492,6 +528,10 @@ public final class SmokeTest {
     private void testTouchBerryBush() {
         hold(ItemStack.EMPTY);
         float health = player.getHealth();
+        // Just planted, a bush has no thorns yet. A bush breaks at the first punch, so a grown one takes its place.
+        punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+        check("punching a freshly planted sweet berry bush doesn't hurt", player.getHealth() == health);
+        level.setBlockAndUpdate(berryBush, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
         punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
         check("punching a sweet berry bush hurts", player.getHealth() < health);
     }
