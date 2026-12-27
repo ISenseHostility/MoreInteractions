@@ -2,6 +2,32 @@
 
 ---
 
+## 26.4.4
+
+- 🎣 `brokenToolDrops.overrides` now works for everything that wears out, not just tools and weapons: `"minecraft:fishing_rod -> minecraft:string"` makes a broken fishing rod leave some string behind, and a shield, bow or flint and steel can get an entry too. Before, those entries were ignored. Without an entry they still drop nothing, and armor still needs `brokenToolDrops.armor`.
+- 🛶 Squids follow the `mobGriefing` game rule: with it off, their bites only rock boats and never break them. It's on by default, so nothing changes if you didn't turn it off.
+- 🌱 Punching a freshly planted sweet berry bush no longer hurts: like in vanilla, it has no thorns until it has grown a bit.
+
+## 26.3.3
+
+- The same changes as 26.4.4 (see its changelog).
+
+## 26.2.3
+
+- The same changes as 26.4.4 (see its changelog).
+
+## 26.1.3
+
+- The same changes as 26.4.4 (see its changelog).
+
+## 21.1.4
+
+- The same changes as 26.4.4 (see its changelog).
+
+## 20.1.3
+
+- The same changes as 26.4.4 (see its changelog).
+
 ## 26.4.3
 
 - 🪓 A broken netherite tool drops netherite scrap now, not a whole netherite ingot. With the new `brokenToolDrops.overrides` setting you choose what any material or tool drops instead, as `"<material or tool> -> <item>"`: for example `"minecraft:iron_ingot -> minecraft:iron_nugget"`. `-> minecraft:air` drops nothing.

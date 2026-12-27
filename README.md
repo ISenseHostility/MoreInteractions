@@ -51,7 +51,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/touch-cactus.png" alt="" width="64"></td>
-<td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts.</td>
+<td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts. A freshly planted bush has no thorns yet.</td>
 </tr>
 <tr>
 <td><img src="branding/features/broken-tool-drops.png" alt="" width="64"></td>
@@ -131,7 +131,7 @@ bricks = [
 | `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles. |
 | | `attackBoats` | `true` | Squids attack the boats of players sailing over them. |
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
-| | `breakBoats` | `true` | Bites can break a boat. When `false`, they only rock it. |
+| | `breakBoats` | `true` | Bites can break a boat. When `false`, or when the `mobGriefing` game rule is off, they only rock it. |
 | | `breakChestBoats` | `false` | Bites can also break a boat or raft with a chest, spilling its cargo (needs `breakBoats`). |
 | `touchFire` | `enabled` | `true` | Punching something hot (fire, a lit campfire, magma: the `burns_when_punched` block tag) sets you on fire. |
 | | `burnSeconds` | `4` | How long you burn. |
@@ -140,7 +140,7 @@ bricks = [
 | `brokenToolDrops` | `enabled` | `true` | Broken tools drop a piece of their material. |
 | | `chance` | `100` | The chance that a broken tool drops anything, in percent. |
 | | `armor` | `false` | Broken armor drops its material too. |
-| | `overrides` | netherite → scrap | What drops instead of the material, as `"<material or tool> -> <item>"`. A tool's own entry wins over its material's, and `-> minecraft:air` drops nothing. Invalid entries are skipped with a warning in the log. |
+| | `overrides` | netherite → scrap | What drops instead of the material, as `"<material or tool> -> <item>"`. A tool's own entry wins over its material's, and `-> minecraft:air` drops nothing. Other things that wear out, like a fishing rod or a shield, drop something only with an entry of their own. Invalid entries are skipped with a warning in the log. |
 | `crackBricks` | `enabled` | `true` | Pickaxes crack bricks. |
 | | `bricks` | the vanilla bricks | What can be cracked, as `"<block> -> <cracked block>"`. Invalid entries are skipped with a warning in the log. |
 
@@ -163,7 +163,7 @@ Which items, mobs and blocks take part is decided by tags, so a datapack or modp
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
 | `more_interactions:burns_when_punched` | block | Blocks that set you on fire when punched (a block with a `lit` state, like a campfire, only while lit) | `#minecraft:fire`, `#minecraft:campfires`, magma block |
-| `more_interactions:hurts_when_punched` | block | Blocks that hurt when punched | cactus, sweet berry bush, pointed dripstone |
+| `more_interactions:hurts_when_punched` | block | Blocks that hurt when punched (a sweet berry bush only once it has thorns) | cactus, sweet berry bush, pointed dripstone |
 
 The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `.../blocks/` on 1.20.1, and in `tags/item/`, `tags/entity_type/` and `tags/block/` on 1.21.1 and later. To let a modded sword shear sheep on 1.21.1 or later, for example:
 
@@ -193,7 +193,7 @@ Found a mod that doesn't get along? Please [open an issue](https://github.com/IS
 Yes, every interaction has its own `enabled` setting (for squids: `attackBabyTurtles` and `attackBoats`).
 
 **Squids keep breaking my boat!**
-Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Hit one and it swims off for a few seconds. Boats with a chest only get rocked, unless `squids.breakChestBoats` is on, and with `squids.breakBoats` set to `false` no boat breaks at all. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
+Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Hit one and it swims off for a few seconds. Boats with a chest only get rocked, unless `squids.breakChestBoats` is on, and with `squids.breakBoats` set to `false`, or the `mobGriefing` game rule off, no boat breaks at all. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
 
 **My pickaxe cracks the bricks I want to put a torch on.**
 Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
@@ -203,6 +203,9 @@ No. It also never happens on Peaceful with the default `AUTO` severity.
 
 **A broken netherite tool used to give back a netherite ingot.**
 That was a lot for one broken tool, so it now drops netherite scrap. To get the ingot back, remove the netherite line from `brokenToolDrops.overrides`.
+
+**Can a broken fishing rod or shield drop something too?**
+Yes, give it a line of its own in `brokenToolDrops.overrides`, like `"minecraft:fishing_rod -> minecraft:string"`.
 
 **Can I make other blocks crackable?**
 Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. The block's other properties (like which way stairs face) are kept.
