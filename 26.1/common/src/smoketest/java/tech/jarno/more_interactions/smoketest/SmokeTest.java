@@ -542,9 +542,11 @@ public final class SmokeTest {
     private void testTouchBerryBush() {
         hold(ItemStack.EMPTY);
         float health = player.getHealth();
-        // Just planted, a bush has no thorns yet. A bush breaks at the first punch, so a grown one takes its place.
+        // Just planted, a bush has no thorns yet. Planted again here, because the one from the start may have grown by now.
+        level.setBlockAndUpdate(berryBush, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
         punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
         check("punching a freshly planted sweet berry bush doesn't hurt", player.getHealth() == health);
+        // A bush breaks at the first punch, so a grown one takes its place.
         level.setBlockAndUpdate(berryBush, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
         punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
         check("punching a sweet berry bush hurts", player.getHealth() < health);
