@@ -59,11 +59,11 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
-<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch or block in your other hand is placed as usual: sneak to crack instead.</td>
+<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch, block, item frame, bucket or shield in your other hand is used as usual: sneak to crack instead.</td>
 </tr>
 </table>
 
-The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch or block to place, or a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead.
+The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch, block or item frame to place, a shield to raise, a bucket to empty, or shears, a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead.
 
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
@@ -159,6 +159,7 @@ Which items, mobs and blocks take part is decided by tags, so a datapack or modp
 | `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
 | `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
 | `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
+| `more_interactions:used_before_pickaxe` | item | Items that go before a pickaxe when they're in your other hand, so a click on bricks uses them instead of cracking the bricks (blocks always do) | shields, item frames, painting, armor stand, flint and steel, fire charge, and buckets of water, lava, fish, axolotls and tadpoles |
 | `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
@@ -181,6 +182,7 @@ The tags decide for every vanilla item, mob and block, so `"replace": true` can 
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
 
 - **Modded tools and mobs:** see [Tags & datapacks](#tags--datapacks).
+- **Land claims and protection:** mods that protect land get to refuse a click first. Where they do, nothing gets sheared, plucked or cracked.
 - **Other squid mods:** More Interactions adds its hunting behaviour next to the squid's own, so behaviour from vanilla and other mods stays in place.
 - **Existing worlds:** nothing is added to the world, so the mod can be added to or removed from a world at any time.
 
@@ -197,6 +199,9 @@ Squids only go for players in boats, never on Peaceful, and stop as soon as you 
 
 **My pickaxe cracks the bricks I want to put a torch on.**
 Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
+
+**My pickaxe doesn't crack bricks while I hold a shield.**
+The shield in your off hand goes first. Sneak to crack the bricks. To let the pickaxe go first instead, take shields out of the `more_interactions:used_before_pickaxe` item tag with a datapack.
 
 **Does food poisoning happen in creative mode?**
 No. It also never happens on Peaceful with the default `AUTO` severity.
@@ -225,7 +230,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch or wheat in the off hand goes first, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, shears or wheat in the off hand goes first and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge

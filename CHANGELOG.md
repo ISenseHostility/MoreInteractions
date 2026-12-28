@@ -2,6 +2,32 @@
 
 ---
 
+## 26.4.5
+
+- 🛡️ A pickaxe no longer cracks bricks when you want to use what's in your other hand: raise a shield, hang a painting or item frame, place an armor stand, empty a bucket or light a fire, as usual. Before, only torches and blocks went first. Sneak to crack the bricks anyway. The new item tag `more_interactions:used_before_pickaxe` decides which items do this.
+- ✂️ With a sword in your main hand and shears in your other hand, the shears now shear the sheep, without hurting it. Before, the sword did. Sneak to use the sword anyway.
+- 🏰 Mods that protect land (claims) now get to refuse a click before More Interactions uses it. Before, shearing, plucking and cracking could get ahead of them, depending on the order the mods were loaded in.
+
+## 26.3.4
+
+- The same changes as 26.4.5 (see its changelog).
+
+## 26.2.4
+
+- The same changes as 26.4.5 (see its changelog).
+
+## 26.1.4
+
+- The same changes as 26.4.5 (see its changelog).
+
+## 21.1.5
+
+- The same changes as 26.4.5 (see its changelog).
+
+## 20.1.4
+
+- The same changes as 26.4.5 (see its changelog).
+
 ## 26.4.4
 
 - 🎣 `brokenToolDrops.overrides` now works for everything that wears out, not just tools and weapons: `"minecraft:fishing_rod -> minecraft:string"` makes a broken fishing rod leave some string behind, and a shield, bow or flint and steel can get an entry too. Before, those entries were ignored. Without an entry they still drop nothing, and armor still needs `brokenToolDrops.armor`.
