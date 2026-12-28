@@ -44,8 +44,8 @@ public final class BrickCracking {
         Direction face = hit.getDirection();
         BlockState state = level.getBlockState(pos);
         Block cracked = crackedVersionOf(state.getBlock(), config.bricks);
-        // A torch or block in the other hand is placed as usual; sneak to crack instead.
-        if (cracked == null || OtherHand.placesBlock(player, hand)) {
+        // A torch, block, item frame or shield in the other hand is used as usual; sneak to crack instead.
+        if (cracked == null || OtherHand.usedOnBlock(player, hand)) {
             return InteractionResult.PASS;
         }
         // Respects adventure mode and spawn protection, like placing or breaking a block would.

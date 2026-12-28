@@ -44,6 +44,7 @@ tasks.named('sourcesJar', Jar) {
 if (providers.gradleProperty('smoketest').isPresent()) {
     tasks.named('compileJava', JavaCompile) {
         source(rootProject.file('common/src/smoketest/java'))
+        source(file('src/smoketest/java'))
     }
     processResources {
         inputs.property('smoketest', true)

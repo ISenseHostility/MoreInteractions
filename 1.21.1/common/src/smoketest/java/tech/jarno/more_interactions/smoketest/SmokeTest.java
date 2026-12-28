@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -103,6 +105,7 @@ public final class SmokeTest {
     private Sheep secondSheep;
     private Sheep hungrySheep;
     private Sheep calmSheep;
+    private Sheep neatSheep;
     private Mob chicken;
     private Mob calmChicken;
     private Mob pig;
@@ -110,6 +113,9 @@ public final class SmokeTest {
     private BlockPos lowBricks;
     private BlockPos goodBricks;
     private BlockPos badBricks;
+    private BlockPos framedBricks;
+    private BlockPos claimedBricks;
+    private BlockPos deniedBricks;
     private BlockPos cactus;
     private BlockPos fire;
     private BlockPos litCampfire;
@@ -172,6 +178,7 @@ public final class SmokeTest {
             testNoDamage();
             testBadBricksEntry();
             testMobGriefing();
+            testClaims();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
         } else if (tick == CLICKS_AT + 2) {
@@ -219,6 +226,7 @@ public final class SmokeTest {
         sheep = spawnStill(EntityType.SHEEP, base.east(2));
         secondSheep = spawnStill(EntityType.SHEEP, base.south(2));
         hungrySheep = spawnStill(EntityType.SHEEP, base.offset(2, 0, 2));
+        neatSheep = spawnStill(EntityType.SHEEP, base.offset(-2, 0, -2));
         chicken = spawnStill(EntityType.CHICKEN, base.west(2));
         calmSheep = spawnStill(EntityType.SHEEP, base.offset(-2, 0, 2));
         calmChicken = spawnStill(EntityType.CHICKEN, base.offset(2, 0, -2));
@@ -231,6 +239,12 @@ public final class SmokeTest {
         level.setBlockAndUpdate(goodBricks, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
         badBricks = base.offset(1, 0, 1);
         level.setBlockAndUpdate(badBricks, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        framedBricks = base.offset(0, 0, 4);
+        level.setBlockAndUpdate(framedBricks, Blocks.STONE_BRICKS.defaultBlockState());
+        claimedBricks = base.offset(1, 0, -3);
+        level.setBlockAndUpdate(claimedBricks, Blocks.STONE_BRICKS.defaultBlockState());
+        deniedBricks = base.offset(-1, 0, -3);
+        level.setBlockAndUpdate(deniedBricks, Blocks.STONE_BRICKS.defaultBlockState());
         cactus = base.offset(-3, 0, -3);
         level.setBlockAndUpdate(cactus.below(), Blocks.SAND.defaultBlockState());
         level.setBlockAndUpdate(cactus, Blocks.CACTUS.defaultBlockState());
@@ -316,6 +330,29 @@ public final class SmokeTest {
         useOn(lowBricks, Direction.UP, InteractionHand.MAIN_HAND);
         player.setShiftKeyDown(false);
         check("sneaking cracks the bricks with a torch in the off hand", level.getBlockState(lowBricks).is(Blocks.CRACKED_STONE_BRICKS));
+
+        for (Item item : List.of(Items.SHIELD, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.PAINTING, Items.ITEM_FRAME)) {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item));
+            useOn(framedBricks, Direction.UP, InteractionHand.MAIN_HAND);
+            check("a pickaxe leaves bricks alone with " + item + " in the off hand", level.getBlockState(framedBricks).is(Blocks.STONE_BRICKS));
+            level.setBlockAndUpdate(framedBricks, Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        useOn(framedBricks, Direction.UP, InteractionHand.OFF_HAND);
+        check("the item frame in the off hand is hung on the bricks",
+                !level.getEntitiesOfClass(ItemFrame.class, new AABB(framedBricks.above())).isEmpty());
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        player.setShiftKeyDown(true);
+        useOn(framedBricks, Direction.UP, InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        check("sneaking cracks the bricks with a shield in the off hand", level.getBlockState(framedBricks).is(Blocks.CRACKED_STONE_BRICKS));
+
+        hold(new ItemStack(Items.IRON_SWORD));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHEARS));
+        float health = neatSheep.getHealth();
+        interact(neatSheep, InteractionHand.MAIN_HAND);
+        check("a sword leaves a sheep alone with shears in the off hand", !neatSheep.isSheared());
+        interact(neatSheep, InteractionHand.OFF_HAND);
+        check("the shears in the off hand shear the sheep without hurting it", neatSheep.isSheared() && neatSheep.getHealth() == health);
 
         hold(new ItemStack(Items.IRON_SWORD));
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.WHEAT, 4));
@@ -495,6 +532,20 @@ public final class SmokeTest {
         bite(target);
         check("with mobGriefing on a squid's bites break a boat", target.isRemoved());
         target.discard();
+    }
+
+    /** A mod that protects land, asked after this one because it was loaded later, still gets to refuse a click first. */
+    private void testClaims() {
+        ClaimMod.protect(claimedBricks, deniedBricks, hungrySheep);
+        hold(new ItemStack(Items.IRON_PICKAXE));
+        useOn(claimedBricks, Direction.UP);
+        check("a pickaxe can't crack bricks another mod protects", level.getBlockState(claimedBricks).is(Blocks.STONE_BRICKS));
+        useOn(deniedBricks, Direction.UP);
+        check("a pickaxe can't crack bricks where another mod denies using items", level.getBlockState(deniedBricks).is(Blocks.STONE_BRICKS));
+        check("a refused click costs no durability", player.getMainHandItem().getDamageValue() == 0);
+        hold(new ItemStack(Items.IRON_SWORD));
+        interact(hungrySheep);
+        check("a sword can't shear a sheep another mod protects", !hungrySheep.isSheared());
     }
 
     private void bite(Boat target) {

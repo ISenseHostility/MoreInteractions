@@ -27,6 +27,8 @@ public final class ModTags {
     public static final TagKey<Item> IS_SWORD = TagKey.create(Registries.ITEM, MoreInteractions.id("is_sword"));
     public static final TagKey<Item> IS_SHEARS = TagKey.create(Registries.ITEM, MoreInteractions.id("is_shears"));
     public static final TagKey<Item> IS_PICKAXE = TagKey.create(Registries.ITEM, MoreInteractions.id("is_pickaxe"));
+    /** Items that go before a pickaxe when they're in the other hand: clicking bricks uses them instead of cracking the bricks. */
+    public static final TagKey<Item> USED_BEFORE_PICKAXE = TagKey.create(Registries.ITEM, MoreInteractions.id("used_before_pickaxe"));
     public static final TagKey<Item> GIVES_FOOD_POISONING = TagKey.create(Registries.ITEM, MoreInteractions.id("gives_food_poisoning"));
 
     public static final TagKey<EntityType<?>> IS_SHEEP = TagKey.create(Registries.ENTITY_TYPE, MoreInteractions.id("is_sheep"));

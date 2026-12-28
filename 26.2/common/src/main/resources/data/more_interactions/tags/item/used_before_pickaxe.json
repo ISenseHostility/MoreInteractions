@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:shield",
+    "minecraft:item_frame",
+    "minecraft:glow_item_frame",
+    "minecraft:painting",
+    "minecraft:armor_stand",
+    "minecraft:flint_and_steel",
+    "minecraft:fire_charge",
+    "minecraft:water_bucket",
+    "minecraft:lava_bucket",
+    "minecraft:cod_bucket",
+    "minecraft:salmon_bucket",
+    "minecraft:tropical_fish_bucket",
+    "minecraft:pufferfish_bucket",
+    "minecraft:axolotl_bucket",
+    "minecraft:tadpole_bucket",
+    {
+      "id": "#c:tools/shield",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/shields",
+      "required": false
+    }
+  ]
+}

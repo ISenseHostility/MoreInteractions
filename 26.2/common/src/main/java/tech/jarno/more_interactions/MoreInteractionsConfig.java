@@ -40,7 +40,7 @@ public class MoreInteractionsConfig {
     @Comment("A tool that breaks drops one piece of the material it was made from. Armor can too.")
     public BrokenToolDrops brokenToolDrops = new BrokenToolDrops();
 
-    @Comment("Right-click bricks with a pickaxe to crack them. With a block or torch in your other hand, sneak to crack instead of placing it.")
+    @Comment("Right-click bricks with a pickaxe to crack them. With a block, torch, shield or anything else in the more_interactions:used_before_pickaxe item tag in your other hand, sneak to crack instead of using that.")
     public CrackBricks crackBricks = new CrackBricks();
 
     public static class ShearWithSword {

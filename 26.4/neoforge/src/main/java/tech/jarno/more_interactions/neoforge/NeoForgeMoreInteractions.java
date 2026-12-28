@@ -3,6 +3,7 @@ package tech.jarno.more_interactions.neoforge;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.neoforge.platform.runtime.NeoForgeLoadContext;
 import net.minecraft.world.InteractionResult;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -20,8 +21,9 @@ public class NeoForgeMoreInteractions {
         NeoForgeLoadContext context = new NeoForgeLoadContext(modContainer, modEventBus);
         Balm.initializeMod(MoreInteractions.MOD_ID, context, registrars -> MoreInteractions.initialize());
 
-        NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onEntityInteract);
-        NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onRightClickBlock);
+        // Clicks are handled after other mods had their say, so a mod that protects land can refuse them first.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, NeoForgeMoreInteractions::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, NeoForgeMoreInteractions::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(NeoForgeMoreInteractions::onItemUseFinished);
         NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> GameEvents.onServerStarting());
@@ -37,6 +39,10 @@ public class NeoForgeMoreInteractions {
     }
 
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        // Another mod can also deny only the use of items here, like a mod that protects land.
+        if (event.getUseItem().isFalse()) {
+            return;
+        }
         InteractionResult result = GameEvents.onUseBlock(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
         if (result != InteractionResult.PASS) {
             event.setCancellationResult(result);
