@@ -56,6 +56,7 @@ import tech.jarno.more_interactions.squid.SquidHunting;
 import tech.jarno.more_interactions.mixin.SmokeTestConnectionAccessor;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -199,6 +200,7 @@ public final class SmokeTest {
     private void setUp() {
         level = server.overworld();
         LOG.info("[smoketest] Starting");
+        stopWatchingConfig(server.getServerDirectory().toPath().toAbsolutePath().normalize().resolve("config/more_interactions-common.toml"));
         // Keeps the test area loaded and ticking without a real player nearby.
         for (int chunkX = -1; chunkX <= 8; chunkX++) {
             for (int chunkZ = -1; chunkZ <= 1; chunkZ++) {
@@ -275,6 +277,25 @@ public final class SmokeTest {
         scaredBoat = spawn(EntityType.BOAT, scaredTank.offset(4, 5, 4));
         scaredSailor = spawnPlayer("SmokePoker", scaredBoat.position());
         check("the poking sailor boards the boat", scaredSailor.startRiding(scaredBoat));
+    }
+
+    /**
+     * Forge reloads a config file on a thread of its own whenever it changes. The test changes it many times in a row, so
+     * such a reload could undo a setting halfway through a check, and send packets to the mock players from that thread,
+     * which their connections can't take. Fabric doesn't watch the file.
+     */
+    private static void stopWatchingConfig(Path config) {
+        Class<?> watcher;
+        try {
+            watcher = Class.forName("com.electronwill.nightconfig.core.file.FileWatcher");
+        } catch (ClassNotFoundException e) {
+            return;
+        }
+        try {
+            watcher.getMethod("removeWatch", Path.class).invoke(watcher.getMethod("defaultInstance").invoke(null), config);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Can't stop watching the config file", e);
+        }
     }
 
     /** A squid in a tank, and a player sailing over it in a boat of {@code type}. */
