@@ -270,11 +270,17 @@
     return { w, h, data };
   }
 
-  function draw(ctx, spr, x, y, opts = {}) {
+  /**
+   * Draws a sprite with its top left corner at (x, y). Its top can lean `lean` pixels to the right while its foot stays,
+   * its left end can `tilt` some pixels up and its right end down, and only what `allow(x, y)` says is drawn.
+   */
+  function draw(ctx, spr, x, y, { flip = false, lean = 0, tilt = 0, allow } = {}) {
+    const part = (far) => Math.sign(far) * Math.round(Math.abs(far));
     for (let j = 0; j < spr.h; j++) {
       for (let i = 0; i < spr.w; i++) {
-        const c = spr.data[j][opts.flip ? spr.w - 1 - i : i];
-        if (c) px(ctx, x + i, y + j, opts.tint || c);
+        const c = spr.data[j][flip ? spr.w - 1 - i : i];
+        const X = x + i + part(lean * (1 - j / (spr.h - 1))), Y = y + j + part(tilt * (2 * i / (spr.w - 1) - 1));
+        if (c && (!allow || allow(X, Y))) px(ctx, X, Y, c);
       }
     }
   }
@@ -331,21 +337,21 @@
     ]);
   };
 
-  /** A tuft of wool, flying off. */
-  S.tuft = () => mask(['.##.', '####', '.##.'], { fill: C.wool, light: C.woolLight, dark: C.woolShade, outline: C.ink });
+  /** A tuft of wool, flying off. A `small` one is nearly gone. */
+  S.tuft = (small = false) => mask(small ? ['##', '##'] : ['.##.', '####', '.##.'], { fill: C.wool, light: C.woolLight, dark: C.woolShade, outline: C.ink });
 
-  /** A chicken facing right. */
-  S.chicken = () => {
+  /** A chicken facing right. `peck` is how far its head is down: 0, 1 or 2. It can also lift its wing and blink. */
+  S.chicken = ({ peck = 0, flap = false, blink = false } = {}) => {
     const body = mask([
       '##.......',
-      '###......',
+      flap ? '######...' : '###......',
       '#########',
       '#########',
       '.########',
       '..######.',
     ], {
       fill: C.wool, light: C.woolLight, dark: C.woolShade, outline: C.ink,
-      paint: (x, y) => (y >= 2 && y <= 3 && x >= 3 && x <= 5 ? (y === 2 ? C.woolShade : C.woolDeep) : null),
+      paint: (x, y) => (y >= 2 - flap && y <= 3 - flap && x >= 3 && x <= 5 ? (y === 2 - flap ? C.woolShade : C.woolDeep) : null),
     });
     const head = sprite([
       '..RR...',
@@ -356,17 +362,17 @@
       'owwwwro',
       'owwwwo.',
       '.oooo..',
-    ], { o: C.ink, w: C.wool, K: C.ink, Y: C.orange, r: C.red, R: C.red });
+    ], { o: C.ink, w: C.wool, K: blink ? C.woolShade : C.ink, Y: C.orange, r: C.red, R: C.red });
     const leg = sprite(['o', 'o', 'oo'].map((r) => r.padEnd(2, '.')), { o: C.orangeDark });
-    return compose(14, 14, [
+    return compose(15, 14, [
       [leg, 4, 11], [leg, 7, 11],
       [body, 0, 4],
-      [head, 6, 0],
+      [head, ...[[6, 0], [7, 2], [8, 5]][peck]],
     ]);
   };
 
-  /** A feather, drifting. */
-  S.feather = () => sprite([
+  /** A feather, drifting. It lies `flat` when it turns around in the air. */
+  S.feather = (flat = false) => sprite(flat ? ['..oooo.', 'sswwwwo', '..oooo.'] : [
     '....ow',
     '...owo',
     '..owwo',
@@ -392,16 +398,20 @@
     return null;
   });
 
-  /** An iron pickaxe, head at the top right. `part` draws only 'head', 'grip' (upper handle) or 'stub' (lower handle). */
-  S.pickaxe = (part = 'all') => {
-    const cols = [C.ironLight, C.iron, C.ironDark];
-    return cells(12, 12, (x, y) => {
+  /**
+   * An iron pickaxe, head at the top right. `part` draws only 'head', 'grip' (upper handle) or 'stub' (lower handle).
+   * It can be `turned` around the end of its handle (in radians, clockwise), with `room` more pixels on every side for that.
+   */
+  S.pickaxe = (part = 'all', turned = 0, room = 0) => {
+    const cols = [C.ironLight, C.iron, C.ironDark], cos = Math.cos(turned), sin = Math.sin(turned);
+    return cells(12 + 2 * room, 12 + 2 * room, (X, Y) => {
+      const dx = X - room, dy = Y - room - 11, x = dx * cos + dy * sin, y = 11 + dy * cos - dx * sin;
       const r = Math.hypot(x, y - 11);
       const inHead = r >= 9.6 && r <= 11.4 && y <= 9 && x >= 2;
       if (inHead) return part === 'all' || part === 'head' ? (r > 10.8 ? cols[0] : (r > 10.2 ? cols[1] : cols[2])) : null;
-      if (x + y === 11 && x <= 8) {
+      if (Math.abs(x + y - 11) < 0.75 && x > -0.5 && x < 8.5) {
         const inPart = part === 'all' || (part === 'grip' && x >= 6) || (part === 'stub' && x <= 3);
-        return inPart ? (x % 2 ? C.oak : C.oakDark) : null;
+        return inPart ? (Math.round(x) % 2 ? C.oak : C.oakDark) : null;
       }
       return null;
     });
@@ -416,8 +426,20 @@
     '..g..',
   ], { w: '#ffffff', g: C.gold });
 
-  /** Shears, open. */
-  S.shears = () => sprite([
+  /** Shears, open or `closed`. */
+  S.shears = (closed = false) => sprite(closed ? [
+    '......oo...',
+    '.....oWWo..',
+    '....oWWDo..',
+    '....oWDo...',
+    '....oWDo...',
+    '....oDo....',
+    '...oRoRo...',
+    '..oRoooRo..',
+    '..oRo.oRo..',
+    '..oRo.oRo..',
+    '...oo.oo...',
+  ] : [
     '........oo.',
     '.......oWo.',
     '...oo.oWDo.',
@@ -466,8 +488,8 @@
     '.o....',
   ], { o: C.sickDark, G: C.sick });
 
-  /** A squid seen from the side, tentacles trailing down. */
-  S.squid = () => {
+  /** A squid seen from the side, tentacles trailing down. They can be pulled `tight`, and it can blink. */
+  S.squid = ({ tight = false, blink = false } = {}) => {
     const body = mask([
       '########',
       '########',
@@ -478,13 +500,19 @@
     ], {
       fill: C.squid, light: C.squidLight, dark: C.squidDark, outline: C.ink,
       paint: (x, y) => {
-        if (y === 3 && (x === 1 || x === 6)) return '#ffffff';
-        if (y === 3 && (x === 2 || x === 5)) return C.ink;
+        if (y === 3 && (x === 1 || x === 6)) return blink ? C.squidDark : '#ffffff';
+        if (y === 3 && (x === 2 || x === 5)) return blink ? C.squidDark : C.ink;
         if (y === 5 && x >= 3 && x <= 4) return C.squidDark;
         return null;
       },
     });
-    const legs = sprite([
+    const legs = sprite(tight ? [
+      '.s.s..s.s.',
+      '.s..ss..s.',
+      '..s.ss.s..',
+      '..s.ss.s..',
+      '..s....s..',
+    ] : [
       '.s.s..s.s.',
       '.s.s..s.s.',
       's..s..s..s',
@@ -523,8 +551,16 @@
     });
   };
 
-  /** A little fire. */
-  S.fire = () => sprite([
+  /** A little fire. Its flames lick from side to side. */
+  S.fire = () => {
+    const spr = flames();
+    spr.data = spr.data.map((row, y) => {
+      const by = y > 6 ? 0 : Math.round(0.9 * sway(3) * Math.cos(y) + 0.5 * sway(2));
+      return row.map((_, x) => row[x - by] || null);
+    });
+    return spr;
+  };
+  const flames = () => sprite([
     '....a.....',
     '...ab..a..',
     '..abba.ba.',
@@ -549,16 +585,16 @@
   ].map((r) => (half ? [...r].map((ch, x) => (x >= 4 && 'RLD'.includes(ch) ? 'E' : ch)).join('') : r)),
   { o: C.ink, R: C.red, L: C.redLight, D: C.redDark, E: '#5a2a2a' });
 
-  /** A stone-bricks block, cracked when `cracked` is true. */
+  /** A stone-bricks block. `cracked` is how much of the crack is there: false, true, or something in between (0..1). */
   S.bricks = (cracked = false, size = 12) => {
     const n = size;
-    const crack = new Set(['5,2', '6,3', '6,4', '5,5', '7,5', '8,6', '4,6', '3,7', '8,8', '9,9', '6,9', '5,10']);
+    const crack = new Set(['5,2', '6,3', '6,4', '5,5', '7,5', '8,6', '4,6', '3,7', '8,8', '9,9', '6,9', '5,10'].slice(0, Math.round(12 * cracked)));
     return cells(n, n, (x, y) => {
       const row = Math.floor(y / 3);
       const off = row % 2 ? 3 : 0;
       if (y % 3 === 2) return C.stoneDeep;
       if ((x + off) % 6 === 5) return C.stoneDeep;
-      if (cracked && crack.has(`${x},${y}`)) return C.ink;
+      if (crack.has(`${x},${y}`)) return C.ink;
       if (y % 3 === 0) return C.stoneLight;
       return (x + off) % 6 === 4 ? C.stoneDark : C.stone;
     });
@@ -604,12 +640,13 @@
     });
   };
 
-  S.gear = (d = 13) => {
+  /** A gear, `turned` by some radians. */
+  S.gear = (d = 13, turned = 0) => {
     const c = d / 2;
     const inside = (x, y) => {
       const dx = x + 0.5 - c, dy = y + 0.5 - c;
       const r = Math.hypot(dx, dy);
-      const a = Math.atan2(dy, dx) + Math.PI / 8;
+      const a = Math.atan2(dy, dx) + Math.PI / 8 - turned;
       const tooth = ((a / (Math.PI / 4)) % 1 + 1) % 1 < 0.5;
       if (r < d * 0.16) return false;
       return r <= d * 0.36 || (r <= d * 0.5 && tooth);
@@ -660,14 +697,14 @@
     '...#...',
   ], { fill: C.grass, light: C.grassLight, dark: C.grassDark, outline: C.ink });
 
-  /** A name tag: what datapack tags are all about. */
-  S.nametag = () => {
+  /** A name tag: what datapack tags are all about. `written` is how many of its four letters are there. */
+  S.nametag = (written = 4) => {
     const inside = (x, y) => !((x === 0 && (y === 0 || y === 6)) || (x === 1 && (y === 0 || y === 6))) && !(x === 0 && y === 1) && !(x === 0 && y === 5);
     return bevel(14, 7, inside, {
       fill: C.cream, light: '#ffffff', dark: C.creamDim, outline: C.ink,
       paint: (x, y) => {
         if (x === 2 && y === 3) return C.ink;
-        if (y === 3 && x >= 5 && x <= 11 && x % 2 === 1) return C.tan;
+        if (y === 3 && x >= 5 && x < 5 + 2 * written && x % 2 === 1) return C.tan;
         return null;
       },
     });
@@ -692,7 +729,8 @@
     '############....',
   ], { fill: C.grass, light: C.grassLight, dark: C.grassDark, outline: C.ink });
 
-  S.bubble = () => {
+  /** A speech bubble. `typed` is how many of its three dots are there. */
+  S.bubble = (typed = 3) => {
     const inside = (x, y) => {
       const X = x + 0.5, Y = y + 0.5;
       const inRect = (X >= 1 && X <= 14 && Y >= 0 && Y <= 9) && !(
@@ -700,15 +738,15 @@
       const tail = Y > 9 && Y <= 12 && X >= 3 && X <= 3 + (12 - Y) * 1.4 + 0.5;
       return inRect || tail;
     };
-    const dots = [[4, 4], [5, 4], [7, 4], [8, 4], [10, 4], [11, 4], [4, 5], [5, 5], [7, 5], [8, 5], [10, 5], [11, 5]];
+    const dots = [[4, 4], [5, 4], [4, 5], [5, 5], [7, 4], [8, 4], [7, 5], [8, 5], [10, 4], [11, 4], [10, 5], [11, 5]].slice(0, typed * 4);
     return bevel(15, 12, inside, {
       fill: C.cream, light: '#ffffff', dark: C.creamDim, outline: C.ink,
       paint: (x, y) => (dots.some(([a, b]) => a === x && b === y) ? C.oakDark : null),
     });
   };
 
-  /** A book with a quill-ish bookmark, for the changelog. */
-  S.book = () => mask([
+  /** A book with a quill-ish bookmark, for the changelog. `written` is how long the writing on its label is, up to 5. */
+  S.book = (written = 0) => mask([
     '###########',
     '###########',
     '###########',
@@ -722,11 +760,26 @@
     fill: C.red, light: C.redLight, dark: C.redDark, outline: C.ink,
     paint: (x, y) => {
       if (x === 1) return C.redDark;
-      if (y >= 2 && y <= 3 && x >= 4 && x <= 8) return C.cream;
+      if (y >= 2 && y <= 3 && x >= 4 && x <= 8) return y === 3 && x < 4 + written ? C.oakDark : C.cream;
       if (x === 9 && y >= 6) return C.gold;
       return null;
     },
   });
+
+  /** A blue butterfly. Its wings go up and down as it flies. */
+  S.butterfly = () => sprite(clock.at % 4 < 2 ? ['a.k.a', 'aakaa', '.aka.', '.a.a.'] : ['.....', '.aka.', '.aka.', '..k..'], { a: C.waterDark, k: C.ink });
+
+  /** A little bird facing right, sitting (0) or flying with its wing up (1) or down (2). */
+  S.bird = (wing = 0) => sprite([
+    wing === 1 ? '.oo.....' : '........',
+    wing === 1 ? '.oboooo.' : '....ooo.',
+    wing === 1 ? '.obobbKo' : '...obbKo',
+    'oo.obbbY',
+    'obbDbrro',
+    wing === 2 ? '.oDDbro.' : '.obbbro.',
+    wing === 2 ? '.oboooo.' : '..ooooo.',
+    wing === 2 ? '.oo.....' : '........',
+  ], { o: C.ink, b: C.oak, D: C.oakDark, K: C.ink, Y: C.orange, r: C.fat });
 
   // ------------------------------------------------------------- scenery
 
@@ -780,44 +833,107 @@
     }
   }
 
-  /** Grass blades poking up from the top of the ground. */
+  /** Whether a breeze is just blowing at `x`. It goes over the page from left to right once per loop. */
+  function breeze(x) {
+    const past = loop() * 270 - 30 - x;
+    return past > 0 && past < 22 ? 1 : 0;
+  }
+
+  /** Grass blades poking up from the top of the ground. The breeze bends them. */
   function blades(ctx, x0, x1, top, seed, skip) {
     const rand = rng(seed);
     for (let x = x0; x < x1; x++) {
       if (skip && skip(x)) continue;
       const k = rand();
-      if (k > 0.8) px(ctx, x, top[x] - 1, k > 0.93 ? C.grassMid : C.grass);
+      const bent = top[x + 1] >= top[x] ? breeze(x) : 0;
+      if (k > 0.8) px(ctx, x + bent, top[x] - 1, k > 0.93 ? C.grassMid : C.grass);
     }
   }
 
-  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
-  const ICON_FRAMES = 24;
+  // ------------------------------------------------------------- movement
+  /** Where the loop is: frame `at` of `frames`. `show` sets it and everything that moves reads it. A PNG is frame 0. */
+  const clock = { at: 0, frames: 24 };
 
-  /** How far (0..1) something is that starts over once per loop, with a head start of `phase`. */
-  function loop(f, phase = 0) {
-    return (f / ICON_FRAMES + phase) % 1;
+  /** A sine wave from -1 to 1 that fits `times` whole periods into 24 frames. It is 0 on the first frame. */
+  function sway(times = 1) {
+    return Math.sin(2 * Math.PI * clock.at * times / 24);
   }
 
+  /** How far (0..1) something is on its way that starts over `times` times per loop. It is `phase` on the first frame. */
+  function loop(times = 1, phase = 0) {
+    return ((clock.at * times / clock.frames + phase) % 1 + 1) % 1;
+  }
+
+  /** Whether the loop is between two of its frames. */
+  function during(from, to) {
+    return clock.at >= from && clock.at < to;
+  }
+
+  /** How high something is that hops `h` pixels up between two frames of the loop. */
+  function hop(from, to, h = 2) {
+    const t = (clock.at - from) / (to - from);
+    return t > 0 && t < 1 ? Math.round(h * 4 * t * (1 - t)) : 0;
+  }
+
+  /** Where something is on its way past `stops` ([t, x, y, ...], by rising t). Also gives the last stop it passed. */
+  function along(stops, t) {
+    const i = Math.max(0, stops.findLastIndex(([from]) => from <= t));
+    const last = stops[i], next = stops[i + 1] || last, part = next === last ? 0 : Math.max(0, (t - last[0]) / (next[0] - last[0]));
+    return [Math.round(last[1] + (next[1] - last[1]) * part), Math.round(last[2] + (next[2] - last[2]) * part), last];
+  }
+
+  /** A feather on its way along `stops` ([t, x, y, pose]): it falls to the right (0) or to the left (2), or turns around (1). */
+  function drifting(ctx, stops, t, allow) {
+    const [x, y, [, , , pose = 0]] = along(stops, t);
+    if (pose === 1) draw(ctx, S.feather(true), x, y + 2, { allow });
+    else draw(ctx, S.feather(), x, y, { flip: pose === 2, allow });
+  }
+
+  /** A shine that sweeps over a sprite from the top left while `t` goes from 0 to 1. */
+  function glint(spr, t = loop(), color = '#ffffff') {
+    const at = Math.round(t * (spr.w + spr.h + 3)) - 3;
+    return { w: spr.w, h: spr.h, data: spr.data.map((row, y) => row.map((c, x) => (
+      c && c !== C.ink && t > 0 && t < 1 && x + y >= at && x + y < at + 3 ? color : c))) };
+  }
+
+  /** Paints the art `scale` times as big into `into`, and lets the renderer ask for every other frame of the loop. */
+  function show(w, h, scale, paint, frames = 1, into = document.getElementById('art')) {
+    const big = canvas(w * scale, h * scale), out = big.getContext('2d');
+    out.imageSmoothingEnabled = false;
+    into.prepend(big);
+    global.FRAMES = frames;
+    global.renderFrame = (at) => {
+      clock.at = at;
+      clock.frames = frames;
+      const art = canvas(w, h);
+      paint(art.getContext('2d', { willReadFrequently: true }));
+      out.clearRect(0, 0, big.width, big.height);
+      out.drawImage(art, 0, 0, big.width, big.height);
+    };
+    global.renderFrame(0);
+    ready();
+  }
+
+  // ---------------------------------------------------------------- icon
+
   /** The 32×32 mod icon: a half-shorn sheep, a sword and a flurry of wool. */
-  function icon(f = 0) {
-    const W = 32, H = 32;
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  function icon(c) {
+    const W = 32, H = 32, away = Math.cos(2 * Math.PI * clock.at / clock.frames);
 
     vGradient(c, 0, 0, W, 26, [C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
     c.fillStyle = C.sky5; c.fillRect(0, 26, W, H - 26);
     const inside = frame(c, W, H, 3, C.ink);
-    glow(c, 7.5, 7.5, 9 + Math.sin(2 * Math.PI * f / ICON_FRAMES), [C.sky4, C.sky5], (x, y) => inside(x, y) && x > 0 && y > 0);
+    glow(c, 7.5, 7.5, 9 + sway(), [C.sky4, C.sky5], (x, y) => inside(x, y) && x > 0 && y > 0);
     draw(c, S.sun(8), 4, 4);
-    draw(c, S.cloud(10, 4), 19 - Math.round(1 - Math.cos(2 * Math.PI * f / ICON_FRAMES)), 5);
+    draw(c, S.cloud(10, 4), 19 - Math.round(1 - away), 5);
 
     const top = Array(W).fill(25);
     for (let x = 0; x < W; x++) if (x < 7 || x > 26) top[x] = 24;
     ground(c, 1, W - 1, top, H - 1, inside);
 
     // Snip, snip: the blade goes back and forth, and wool flies off the sheep's back, over it once it is clear.
-    const cut = -Math.round(1 - Math.cos(2 * Math.PI * f / 6));
-    const low = loop(f, 0.5), high = loop(f, 0.6);
+    const cut = -Math.round(1 - Math.cos(2 * Math.PI * clock.at / 6));
+    const low = loop(1, 0.5), high = loop(1, 0.6);
     const tufts = [
       [low, 18 + 14 * low, 12 + 2 * low + 8 * low * low],
       [high, 19 + 11.67 * high, 9 - 10 * high],
@@ -825,11 +941,10 @@
     const fly = (clear) => tufts.filter(([t]) => (t > 0.3) === clear).forEach(([, x, y]) => draw(c, S.tuft(), Math.round(x), Math.round(y)));
     fly(false);
     draw(c, S.sword(), 16 + cut, 6 - cut);
-    draw(c, S.sheep(0.4, { nod: f > 5 && f < 15 ? 1 : 0, blink: f > 17 && f < 21 }), 2, 11, { flip: true });
+    draw(c, S.sheep(0.4, { nod: during(6, 15) ? 1 : 0, blink: during(18, 21) }), 2, 11, { flip: true });
     fly(true);
 
     frame(c, W, H, 3, C.ink);
-    return art;
   }
 
   /** Marks the page as finished once fonts are loaded (the renderer waits on this). */
@@ -844,6 +959,6 @@
 
   global.PX = {
     C, rng, canvas, px, scaled, dither, vGradient, glow, sprite, bevel, mask, cells, compose, draw, S,
-    frame, heights, ground, blades, icon, ready, param,
+    frame, heights, ground, breeze, blades, clock, sway, loop, during, hop, along, drifting, glint, show, icon, ready, param,
   };
 })(window);
