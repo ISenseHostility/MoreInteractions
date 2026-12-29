@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="More Interactions" width="100%">
+<img src="branding/banner.gif" alt="More Interactions" width="100%">
 
 [![Minecraft 1.20.1 | 1.21.1 | 26.1–26.4](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1%20%7C%2026.1%E2%80%9326.4-a8e05a?style=for-the-badge&labelColor=24160f)](#installation)
 [![Fabric | Forge | NeoForge](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-ffd453?style=for-the-badge&labelColor=24160f)](#installation)
@@ -19,46 +19,46 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **More Interactions** adds a handful of small, vanilla-style interactions to Minecraft. Things you'd expect to work, or that maybe shouldn't, but now do: shear a sheep with your sword, pluck a feather off a chicken, crack stone bricks with a pickaxe, and think twice before eating raw meat, punching a cactus or rowing over a squid.
 
 No new blocks or items, nothing to craft or learn. Every interaction can be switched off on its own, and the tags let datapacks and modpacks decide which swords, shears, pickaxes, foods and mobs take part.
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 <table>
 <tr>
-<td width="72"><img src="branding/features/sword-shearing.png" alt="" width="64"></td>
+<td width="72"><img src="branding/features/sword-shearing.gif" alt="" width="64"></td>
 <td><b>Shear sheep with a sword.</b> Right-click a sheep with a sword and it drops its wool, like with shears. It works, but the sheep takes a little damage, and the sword some durability.</td>
 </tr>
 <tr>
-<td><img src="branding/features/feather-plucking.png" alt="" width="64"></td>
+<td><img src="branding/features/feather-plucking.gif" alt="" width="64"></td>
 <td><b>Pluck feathers.</b> Right-click a chicken with shears to pluck a feather off it. The chicken doesn't enjoy it either, and needs a minute to grow the feather back.</td>
 </tr>
 <tr>
-<td><img src="branding/features/food-poisoning.png" alt="" width="64"></td>
+<td><img src="branding/features/food-poisoning.gif" alt="" width="64"></td>
 <td><b>Food poisoning.</b> Raw meat and fish can give you Hunger. By default there's a 50% chance per bite (raw chicken too: its own vanilla chance counts toward it), and how bad it gets follows the difficulty. A message above the hotbar tells you when it hits.</td>
 </tr>
 <tr>
-<td><img src="branding/features/squids.png" alt="" width="64"></td>
+<td><img src="branding/features/squids.gif" alt="" width="64"></td>
 <td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful, and a squid you hit swims off for a few seconds. Boats with a chest only get rocked, so your cargo stays dry.</td>
 </tr>
 <tr>
-<td><img src="branding/features/touch-fire.png" alt="" width="64"></td>
+<td><img src="branding/features/touch-fire.gif" alt="" width="64"></td>
 <td><b>Fire is hot.</b> Punch fire, a lit campfire or magma with your bare hand and you catch fire yourself.</td>
 </tr>
 <tr>
-<td><img src="branding/features/touch-cactus.png" alt="" width="64"></td>
+<td><img src="branding/features/touch-cactus.gif" alt="" width="64"></td>
 <td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts. A freshly planted bush has no thorns yet.</td>
 </tr>
 <tr>
-<td><img src="branding/features/broken-tool-drops.png" alt="" width="64"></td>
+<td><img src="branding/features/broken-tool-drops.gif" alt="" width="64"></td>
 <td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond, or netherite scrap. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod. What each material drops, and how often, is configurable, and broken armor can drop its material too.</td>
 </tr>
 <tr>
-<td><img src="branding/features/crack-bricks.png" alt="" width="64"></td>
+<td><img src="branding/features/crack-bricks.gif" alt="" width="64"></td>
 <td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch, block, item frame, bucket or shield in your other hand is used as usual: sneak to crack instead.</td>
 </tr>
 </table>
@@ -66,7 +66,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch, block or item frame to place, a shield to raise, a bucket to empty, or shears, a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/more_interactions) and put it in your `mods` folder together with its dependencies:
 
@@ -88,7 +88,7 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 For multiplayer, install it on the server and on every client. Minecraft 26.1 and later need Java 25, like the game itself.
 
 <a name="configuration"></a>
-<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+<img src="branding/headers/configuration.gif" alt="Configuration" width="100%">
 
 The config file is created the first time you start the game, at `config/more_interactions-common.toml` (on NeoForge for Minecraft 26.3 and later: `config/more_interactions-local.toml`, as NeoForge now calls these configs "local"). Every interaction has its own section with an `enabled` switch. Damage is in half hearts, durations in seconds.
 
@@ -150,7 +150,7 @@ On a server, the settings for the click interactions (`shearWithSword`, `pluckFe
 > Coming from version 4.0.0 or older? The config file changed. Your old settings aren't carried over, so take a look at the new file.
 
 <a name="tags--datapacks"></a>
-<img src="branding/headers/datapacks.png" alt="Tags & datapacks" width="100%">
+<img src="branding/headers/datapacks.gif" alt="Tags & datapacks" width="100%">
 
 Which items, mobs and blocks take part is decided by tags, so a datapack or modpack can add (or, with `"replace": true`, take away) anything:
 
@@ -179,7 +179,7 @@ The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `
 The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
-<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+<img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Modded tools and mobs:** see [Tags & datapacks](#tags--datapacks).
 - **Land claims and protection:** mods that protect land get to refuse a click first. Where they do, nothing gets sheared, plucked or cracked.
@@ -189,7 +189,7 @@ The tags decide for every vanilla item, mob and block, so `"replace": true` can 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/MoreInteractions/issues).
 
 <a name="faq"></a>
-<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+<img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Can I turn off a single interaction?**
 Yes, every interaction has its own `enabled` setting (for squids: `attackBabyTurtles` and `attackBoats`).
@@ -216,7 +216,7 @@ Yes, give it a line of its own in `brokenToolDrops.overrides`, like `"minecraft:
 Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. The block's other properties (like which way stairs face) are kept.
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 Each Minecraft version is its own Gradle project in this repository. 1.20.1 and 1.21.1 need JDK 21 to run Gradle; the 1.20.1 project still compiles for Java 17, with a JDK 17 Gradle finds on your machine or downloads. The 26.x projects (one per drop, each also covering its hotfixes) need JDK 25, and run Gradle 9.9 through the wrapper.
 
@@ -264,15 +264,15 @@ To publish locally instead, set the `CURSEFORGE_TOKEN` environment variable and 
 | [`CHANGELOG.md`](CHANGELOG.md), [`curseforge.html`](curseforge.html) | Release notes and the CurseForge mod page |
 
 <a name="changelog"></a>
-<img src="branding/headers/changelog.png" alt="Changelog" width="100%">
+<img src="branding/headers/changelog.gif" alt="Changelog" width="100%">
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in every version.
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/MoreInteractions/issues). Please include your Minecraft version, mod loader and a log if something crashed.
 
 More Interactions is © ISenseHostility and released under the [MIT License](LICENSE).
 
-<img src="branding/footer.png" alt="Have fun out there!" width="100%">
+<img src="branding/footer.gif" alt="Have fun out there!" width="100%">

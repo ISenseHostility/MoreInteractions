@@ -9,90 +9,140 @@
 <body>
 <div id="art"></div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, ground, ready, param } = PX;
+  const { C, px, vGradient, glow, draw, S, frame, ground, clock, sway, loop, during, hop, along, drifting, glint, show, param } = PX;
   const W = 32, H = 32, SCALE = 4;
   const name = param('name', 'sword-shearing');
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
 
   // Every tile: golden sky over a strip of meadow.
-  function backdrop(groundTop = 25) {
+  function backdrop(c, groundTop = 25) {
     vGradient(c, 0, 0, W, H, [C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
     const inside = frame(c, W, H, 3, C.ink);
     if (groundTop < H) ground(c, 1, W - 1, Array(W).fill(groundTop), H - 1, inside);
     return inside;
   }
 
+  /** The half heart: it fills up, until something hurts at frame `hit`. Then it jumps and is half empty again. */
+  function hurt(c, x, y, hit) {
+    const since = clock.at - hit, shake = since >= 0 && since < 6 ? [1, -1, 1, -1, 1, 0][since] : 0;
+    draw(c, S.heart(since < -14 || since >= 0), x + shake, y - (since >= -14 && since < -11 ? 1 : 0));
+  }
+
+  /** The full heart beats calmly. */
+  const beat = (at) => (clock.at % 24 >= at && clock.at % 24 < at + 3 ? 1 : 0);
+
   const scenes = {
-    'sword-shearing'() {
-      backdrop();
-      draw(c, S.sword(), 15, 5);
-      draw(c, S.sheep(0.4), 2, 11, { flip: true });
-      draw(c, S.tuft(), 25, 14);
-      draw(c, S.tuft(), 4, 4);
+    'sword-shearing'(c) {
+      backdrop(c);
+      // Snip, snip, snip, pause: wool comes off the sheep's back.
+      const snip = clock.at % 24 < 18 ? Math.round(1 - Math.cos(2 * Math.PI * clock.at / 6)) : 0;
+      const wool = [[[[0, 16, 15], [0.5, 25, 14], [1, 34, 20]], loop(2, 0.5)], [[[0, 14, 14], [0.3, 12, 7], [0.65, 4, 4], [1, -8, 0]], loop(2, 0.65)]];
+      const fly = (clear) => wool.filter(([, t]) => (t > 0.3) === clear).forEach(([way, t]) => draw(c, S.tuft(), ...along(way, t).slice(0, 2)));
+      fly(false);
+      draw(c, S.sword(), 15 - snip, 5 + snip);
+      draw(c, S.sheep(0.4, { nod: during(6, 15) || during(30, 39) ? 1 : 0, blink: during(19, 22) || during(26, 28) }), 2, 11, { flip: true });
+      fly(true);
     },
-    'feather-plucking'() {
-      backdrop();
-      draw(c, S.chicken(), 3, 12);
-      draw(c, S.shears(), 18, 12);
-      draw(c, S.feather(), 19, 2);
-      draw(c, S.feather(), 25, 6);
+    'feather-plucking'(c) {
+      backdrop(c);
+      // Every snip sends another feather off, one after the other on the same way.
+      const at = clock.at % 16, up = hop(3, 8) + hop(19, 24) + hop(35, 40);
+      const feathers = [0, 1, 2].map((i) => loop(1, i / 3));
+      const way = [[0, 6, 16, 0], [0.12, 9, 4, 0], [0.22, 13, 1, 1], [0.28, 15, 1, 0], [1 / 3, 19, 2, 0], [0.45, 21, 4, 1], [0.52, 21, 4, 0], [2 / 3, 25, 6, 0], [1, 33, 12, 0]];
+      feathers.filter((t) => t < 0.15).forEach((t) => drifting(c, way, t));
+      draw(c, S.chicken({ flap: up > 0, blink: during(10, 12) || during(44, 46) }), 3, 12 - up);
+      draw(c, S.shears(at === 1 || at === 2 || at === 5 || at === 6), 18, 12);
+      feathers.filter((t) => t >= 0.15).forEach((t) => drifting(c, way, t));
     },
-    'food-poisoning'() {
-      backdrop(26);
-      glow(c, 15.5, 17.5, 13, [C.sky4, '#e9f3b0', '#d6ec92'], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
-      draw(c, S.meat(), 9, 13);
-      draw(c, S.stink(), 4, 3);
-      draw(c, S.stink(), 21, 4);
-      draw(c, S.stink(), 13, 1);
+    'food-poisoning'(c) {
+      backdrop(c, 26);
+      glow(c, 15.5, 17.5, 13 + sway(), [C.sky4, '#e9f3b0', '#d6ec92'], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
+      // The smell rises from the meat, and a fly can't resist it.
+      const stink = [[[[0, 12, 15], [0.3, 7, 10], [0.6, 4, 3], [1, 3, -8]], 0.6], [[[0, 13, 15], [0.3, 18, 10], [0.6, 21, 4], [1, 22, -8]], 0.6], [[[0, 12, 14], [0.7, 13, 1], [1, 13, -7]], 0.7]];
+      const smell = (clear) => stink.forEach(([way, phase]) => { const t = loop(1, phase); if ((t > 0.3) === clear) draw(c, S.stink(), ...along(way, t).slice(0, 2)); });
+      smell(false);
+      const [fx, fy] = along([[0.05, 15, 18], [0.2, 25, 14], [0.32, 27, 19], [0.45, 22, 11], [0.58, 9, 11], [0.7, 5, 18], [0.82, 8, 21], [0.95, 15, 18]], loop());
+      const fly = () => { px(c, fx, fy, C.ink); px(c, fx + 1, fy, C.ink); px(c, fx + clock.at % 2, fy - 1, '#ffffff'); };
+      if (loop() > 0.05 && loop() < 0.95) fly();
+      draw(c, S.meat(), 9, 13 + (clock.at % 24 > 12 && sway(2) > 0.6 ? 1 : 0));
+      smell(true);
     },
-    squids() {
-      const inside = backdrop(H);
+    squids(c) {
+      const inside = backdrop(c, H);
       // Sea instead of meadow.
+      const flow = Math.floor(loop() * 12);
       for (let x = 1; x < W - 1; x++) for (let y = 14; y < H - 1; y++) {
         if (!inside(x, y)) continue;
         const d = y - 14;
-        px(c, x, y, d === 0 ? (x % 4 === 0 ? C.waterLight : C.water) : d < 4 ? C.water : d < 9 ? C.waterDark : C.waterDeep);
+        px(c, x, y, d === 0 ? ((x + flow) % 4 === 0 ? C.waterLight : C.water) : d < 4 ? C.water : d < 9 ? C.waterDark : C.waterDeep);
       }
-      draw(c, S.boat(), 6, 10);
-      draw(c, S.squid(), 11, 17);
-      draw(c, S.heart(true), 23, 3);
+      // The squid dives, comes up fast and lifts the boat out of the water.
+      const dive = along([[0.1, 0, 0], [0.35, 0, 4], [0.5, 0, 4], [0.58, 0, -2], [0.68, 0, 0]], loop())[1], since = clock.at - 27;
+      const up = hop(26, 37);
+      draw(c, S.boat(), 6, 10 - up + (during(38, 41) ? 1 : 0), { tilt: during(27, 34) ? 1 : 0 });
+      draw(c, S.squid({ tight: during(10, 13) || during(25, 30), blink: during(40, 42) }), 11, 17 + dive);
+      if (since > 0 && since < 9) [[-12, 6], [-9, 8], [9, 8], [12, 6]].forEach(([i, high]) => (
+        px(c, 15 + Math.round(i * (0.7 + since / 24)), Math.round(14 - high * 4 * (since / 9) * (1 - since / 9)), C.waterLight)));
+      hurt(c, 23, 3, 27);
     },
-    'touch-fire'() {
-      backdrop(26);
-      glow(c, 15.5, 18.5, 13, [C.sky4, C.flameCore, C.flameHot], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
+    'touch-fire'(c) {
+      backdrop(c, 26);
+      glow(c, 15.5, 18.5, 13 + sway(2), [C.sky4, C.flameCore, C.flameHot], (x, y) => y < 26 && x > 0 && x < W - 1 && y > 0);
+      // Embers rise from the flames.
+      [[13, 0.1, 9], [18, 0.4, 11], [15, 0.65, 12]].forEach(([x, from, high], i) => {
+        const t = (loop() - from) / 0.3;
+        if (t > 0 && t < 1) px(c, x + Math.round(1.3 * Math.sin(5 * t + i)), Math.round(18 - high * t), t < 0.5 ? C.flame : C.flameDeep);
+      });
       draw(c, S.fire(), 11, 16);
-      draw(c, S.heart(true), 21, 4);
-      draw(c, S.heart(false), 5, 6);
+      hurt(c, 21, 4, 30);
+      draw(c, S.heart(false), 5, 6 - beat(6));
     },
-    'touch-cactus'() {
-      backdrop(26);
-      draw(c, S.cactus(17), 11, 9);
-      draw(c, S.heart(true), 22, 5);
-      draw(c, S.heart(false), 3, 7);
+    'touch-cactus'(c) {
+      backdrop(c, 26);
+      // A butterfly bumps into the cactus, and leaves in a hurry.
+      if (during(7, 44)) draw(c, S.butterfly(), ...along([[7, -6, 20], [15, 2, 17], [21, 4, 21], [29, 8, 19], [33, 3, 16], [38, -1, 19], [43, -6, 21]], clock.at).slice(0, 2));
+      draw(c, S.cactus(17), 11, 9, { lean: during(30, 40) ? 1.4 * Math.sin(Math.PI * (clock.at - 29) / 2) * (1 - (clock.at - 30) / 14) : 0 });
+      hurt(c, 22, 5, 30);
+      draw(c, S.heart(false), 3, 7 - beat(6));
     },
-    'broken-tool-drops'() {
-      backdrop(26);
-      // The pickaxe snaps in two: the head flies up, the stub of the handle drops.
-      draw(c, S.pickaxe('head'), 7, 2);
-      draw(c, S.pickaxe('grip'), 7, 2);
-      draw(c, S.pickaxe('stub'), 1, 9);
-      draw(c, S.snap(), 8, 12);
-      // ...and leaves a piece of its material behind.
-      draw(c, S.ingot(), 17, 19);
-      draw(c, S.snap(), 26, 14);
+    'broken-tool-drops'(c) {
+      backdrop(c, 26);
+      const t = clock.at, field = (x, y) => y < 26;
+      const burst = (x, y, on) => { if (on) draw(c, S.snap(), x, y); };
+      if (t < 20 || t >= 41) {
+        // The pickaxe snaps in two: the head flies up, the stub of the handle drops.
+        const [hx, hy] = along([[0, 7, 2], [4, 9, 0], [8, 13, 0], [16, 24, 12], [20, 31, 24], [41, 5, 4], [48, 7, 2]], t);
+        const [sx, sy] = along([[0, 1, 9], [4, -1, 11], [10, -4, 26], [41, 4, 5], [48, 1, 9]], t);
+        draw(c, S.pickaxe('head'), hx, hy, { allow: field });
+        draw(c, S.pickaxe('grip'), hx, hy, { allow: field });
+        draw(c, S.pickaxe('stub'), sx, sy, { allow: field });
+      } else {
+        // Along comes the next one.
+        const [x, y] = along([[22, 32, -12], [29, 4, 5]], t), work = [0, 0.15, 0.3, 0.1, -0.3, -0.3, -0.1, 0][t - 31] || 0;
+        if (t >= 22) draw(c, S.pickaxe('all', work, 2), x - 2, y - 2);
+      }
+      burst(8, 12, t < 3 || t >= 41);
+      // ...and leaves a piece of its material behind, which gets picked up.
+      const [ix, iy] = along([[26, 17, 19], [30, 17, 14], [36, 17, -8], [41, 9, 10], [45, 16, 20], [46, 17, 18], [48, 17, 19]], t);
+      if (t < 36 || t >= 41) draw(c, glint(S.ingot(), (t - 8) / 10), ix, iy);
+      burst(26, 14, t < 5 || t >= 45 || (t >= 18 && t < 24));
     },
-    'crack-bricks'() {
-      backdrop(27);
-      draw(c, S.bricks(true, 14), 3, 12);
-      draw(c, S.pickaxe(), 15, 2);
+    'crack-bricks'(c) {
+      backdrop(c, 27);
+      // The bricks are mended, and two blows crack them again.
+      const t = clock.at, mended = t < 6 ? 1 : t < 18 ? 1 - (t - 6) / 12 : t < 27 ? 0 : t < 39 ? 0.5 : 1, blow = t === 27 || t === 39;
+      draw(c, S.bricks(mended, 14), 3, 12 + (blow ? 1 : 0), { allow: (x, y) => y < 28 });
+      const swing = [0, 0.08, 0.15, 0.15, 0.05, -0.8, -1.57, -1.57, -1.3, -0.95, -0.6, -0.3, -0.1][t >= 34 ? t - 33 : t - 21] || 0;
+      draw(c, S.pickaxe('all', swing, 12), 3, -10);
+      const since = t >= 39 ? t - 39 : t - 27;
+      if (since > 0 && since < 8) [[-5, 5], [-2, 7], [3, 6], [6, 4]].forEach(([i, high], k) => (
+        px(c, 6 + Math.round(i * since / 7), Math.round(12 - high * 4 * (since / 8) * (1 - since / 8)), k % 2 ? C.stoneLight : C.stoneDark)));
     },
   };
 
-  scenes[name]();
-  frame(c, W, H, 3, C.ink);
-  document.getElementById('art').appendChild(scaled(art, SCALE));
-  ready();
+  show(W, H, SCALE, (c) => {
+    scenes[name](c);
+    frame(c, W, H, 3, C.ink);
+  }, 48);
 </script>
 </body>
 </html>

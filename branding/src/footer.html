@@ -27,30 +27,41 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, heights, ground, blades, ready } = PX;
+  const { C, vGradient, glow, draw, S, frame, heights, ground, breeze, blades, clock, sway, loop, during, hop, along, show } = PX;
   const W = 200, H = 26, SCALE = 8;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
-  vGradient(c, 0, 0, W, H, [C.sky1, C.sky2, C.sky3, C.sky4]);
-  const inside = frame(c, W, H, 3, C.ink);
-  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
-  glow(c, 14.5, 9.5, 10, [C.sky3, C.sky4, C.sky5], inner);
-  draw(c, S.sun(10), 9, 4);
-  draw(c, S.cloud(16, 2), 162, 2);
+  // A bird visits the fence, and a butterfly comes out from behind the sheep.
+  const visit = [[0.08, -8, 1], [0.2, 10, 8], [0.7, 10, 8], [0.86, 30, -9]];
+  const flutter = [[0.1, 184, 12], [0.2, 183, 4], [0.3, 176, 2], [0.38, 170, 5], [0.46, 164, 2], [0.54, 159, 5], [0.62, 164, 7], [0.7, 169, 3], [0.78, 178, 2], [0.88, 184, 12]];
 
-  const groundTop = heights(W, 9, 22, 1, [[150, 196, 22], [2, 40, 22]]);
-  ground(c, 1, W - 1, groundTop, H - 1, inner);
-  blades(c, 2, W - 2, groundTop, 4, (x) => x > 150 || x < 40);
+  show(W, H, SCALE, (c) => {
+    vGradient(c, 0, 0, W, H, [C.sky1, C.sky2, C.sky3, C.sky4]);
+    const inside = frame(c, W, H, 3, C.ink);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
-  draw(c, S.fence(26), 4, 13);
-  draw(c, S.flower(C.red), 32, 17);
-  draw(c, S.chicken(), 152, 9);
-  draw(c, S.sheep(0), 172, 8, { flip: true });
+    glow(c, 14.5, 9.5, 10 + 0.8 * sway(), [C.sky3, C.sky4, C.sky5], inner);
+    draw(c, S.sun(10), 9, 4);
+    draw(c, S.cloud(16, 2), 162 + Math.round(2.4 * sway(0.5)), 2);
 
-  frame(c, W, H, 3, C.ink);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+    const groundTop = heights(W, 9, 22, 1, [[150, 196, 22], [2, 40, 22]]);
+    ground(c, 1, W - 1, groundTop, H - 1, inner);
+    blades(c, 2, W - 2, groundTop, 4, (x) => x > 150 || x < 40);
+
+    draw(c, S.fence(26), 4, 13);
+    draw(c, S.flower(C.red), 32, 17, { lean: Math.max(breeze(32), sway(2) > 0.7 ? 1 : 0) - (sway(2) < -0.7 ? 1 : 0) });
+
+    // The bird looks around while it sits on the fence.
+    const t = loop(), [x, y, [from]] = along(visit, t);
+    if (t > 0.08 && t < 0.86) draw(c, S.bird(from === 0.2 ? 0 : 1 + clock.at % 2), x, y - hop(19, 22, 1) - hop(24, 27, 1), { flip: during(14, 20) });
+
+    // The chicken pecks, and jumps when the butterfly comes too close.
+    const peck = [1, 2, 2, 1, 0, 1, 2, 2, 1][clock.at - 6] || [1, 2, 2, 1][clock.at - 40] || 0, up = hop(26, 32, 3);
+    draw(c, S.chicken({ peck, flap: up > 0, blink: during(19, 21) || during(36, 38) }), 152, 9 - up);
+    if (t > 0.1 && t < 0.88) draw(c, S.butterfly(), ...along(flutter, t).slice(0, 2));
+    draw(c, S.sheep(0, { nod: during(12, 16) || during(20, 24) || during(34, 39) ? 1 : 0, blink: during(17, 19) || during(42, 45) }), 172, 8 - hop(27, 32, 2), { flip: true });
+
+    frame(c, W, H, 3, C.ink);
+  }, 48);
 </script>
 </body>
 </html>
