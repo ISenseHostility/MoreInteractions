@@ -282,8 +282,11 @@
   // -------------------------------------------------------- sprite library
   const S = {};
 
-  /** A sheep facing right. `shorn` is how much of the fleece (from the back) is already sheared off, 0..1. */
-  S.sheep = (shorn = 0) => {
+  /**
+   * A sheep facing right. `shorn` is how much of the fleece (from the back) is already sheared off, 0..1.
+   * It can nod its head by one pixel and blink.
+   */
+  S.sheep = (shorn = 0, { nod = 0, blink = false } = {}) => {
     const cut = Math.round(14 * shorn);
     const bare = (x) => x < cut;
     const fleece = mask([
@@ -316,7 +319,7 @@
       'owwffNNo',
       '.owffffo',
       '..ooooo.',
-    ], { o: C.ink, w: C.wool, v: C.woolShade, f: '#f3dcc0', E: '#ffffff', K: C.ink, N: '#d8b08e' });
+    ], { o: C.ink, w: C.wool, v: C.woolShade, f: '#f3dcc0', E: blink ? '#d8b08e' : '#ffffff', K: blink ? '#d8b08e' : C.ink, N: '#d8b08e' });
     const leg = mask(['##', '##', '##'], {
       fill: C.skin, light: C.skinLight, dark: C.skinDark, outline: C.ink,
       paint: (x, y) => (y === 2 ? '#6b5444' : null),
@@ -324,7 +327,7 @@
     return compose(22, 15, [
       [leg, 2, 10], [leg, 5, 10], [leg, 9, 10], [leg, 12, 10],
       [fleece, 0, 1],
-      [head, 14, 0],
+      [head, 14, nod],
     ]);
   };
 
@@ -787,8 +790,16 @@
     }
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
+  /** How far (0..1) something is that starts over once per loop, with a head start of `phase`. */
+  function loop(f, phase = 0) {
+    return (f / ICON_FRAMES + phase) % 1;
+  }
+
   /** The 32×32 mod icon: a half-shorn sheep, a sword and a flurry of wool. */
-  function icon() {
+  function icon(f = 0) {
     const W = 32, H = 32;
     const art = canvas(W, H);
     const c = art.getContext('2d');
@@ -796,18 +807,26 @@
     vGradient(c, 0, 0, W, 26, [C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
     c.fillStyle = C.sky5; c.fillRect(0, 26, W, H - 26);
     const inside = frame(c, W, H, 3, C.ink);
-    glow(c, 7.5, 7.5, 9, [C.sky4, C.sky5], (x, y) => inside(x, y) && x > 0 && y > 0);
+    glow(c, 7.5, 7.5, 9 + Math.sin(2 * Math.PI * f / ICON_FRAMES), [C.sky4, C.sky5], (x, y) => inside(x, y) && x > 0 && y > 0);
     draw(c, S.sun(8), 4, 4);
-    draw(c, S.cloud(10, 4), 19, 5);
+    draw(c, S.cloud(10, 4), 19 - Math.round(1 - Math.cos(2 * Math.PI * f / ICON_FRAMES)), 5);
 
     const top = Array(W).fill(25);
     for (let x = 0; x < W; x++) if (x < 7 || x > 26) top[x] = 24;
     ground(c, 1, W - 1, top, H - 1, inside);
 
-    draw(c, S.sword(), 16, 6);
-    draw(c, S.sheep(0.4), 2, 11, { flip: true });
-    draw(c, S.tuft(), 25, 15);
-    draw(c, S.tuft(), 26, 3);
+    // Snip, snip: the blade goes back and forth, and wool flies off the sheep's back, over it once it is clear.
+    const cut = -Math.round(1 - Math.cos(2 * Math.PI * f / 6));
+    const low = loop(f, 0.5), high = loop(f, 0.6);
+    const tufts = [
+      [low, 18 + 14 * low, 12 + 2 * low + 8 * low * low],
+      [high, 19 + 11.67 * high, 9 - 10 * high],
+    ];
+    const fly = (clear) => tufts.filter(([t]) => (t > 0.3) === clear).forEach(([, x, y]) => draw(c, S.tuft(), Math.round(x), Math.round(y)));
+    fly(false);
+    draw(c, S.sword(), 16 + cut, 6 - cut);
+    draw(c, S.sheep(0.4, { nod: f > 5 && f < 15 ? 1 : 0, blink: f > 17 && f < 21 }), 2, 11, { flip: true });
+    fly(true);
 
     frame(c, W, H, 3, C.ink);
     return art;

@@ -8,6 +8,7 @@ headless Chromium.
 | Output | Source | Size |
 | --- | --- | --- |
 | `icon.png` | `src/icon.html` | 512 × 512 |
+| `icon.gif` | `src/icon.html`, frame by frame | 512 × 512, animated |
 | `../1.20.1/common/src/main/resources/more_interactions.png`, `../1.21.1/...` | `src/icon.html` | 256 × 256 (in-game icon) |
 | `logo.png` | `src/logo.html` | wordmark |
 | `banner.png` | `src/banner.html` | 1600 × 512 |
