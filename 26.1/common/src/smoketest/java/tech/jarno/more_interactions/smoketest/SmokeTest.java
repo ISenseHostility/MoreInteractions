@@ -64,7 +64,9 @@ import tech.jarno.more_interactions.squid.SquidHunting;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -81,6 +83,11 @@ public final class SmokeTest {
 
     private static final Logger LOG = LoggerFactory.getLogger("More Interactions smoke test");
 
+    /**
+     * The sailors board their boats once those float: a boat with a player in it is moved by that player's client,
+     * which the mock players don't have, so it would hang in the air just above the water.
+     */
+    private static final int BOARD_AT = 40;
     /** The clicks wait until the mock player's spawn invulnerability (3 seconds) is over. */
     private static final int CLICKS_AT = 80;
     /** A plucked chicken's hurt time (10 ticks) is over by then, so only its regrowing feather stops a second pluck. */
@@ -137,6 +144,17 @@ public final class SmokeTest {
     private ServerPlayer scaredSailor;
     private AbstractBoat scaredBoat;
     private float scaredBoatDamage;
+    private AbstractBoat iceBoat;
+    private float iceBoatDamage;
+    private Mob iceSquid;
+    private ServerPlayer skater;
+    private final Map<ServerPlayer, AbstractBoat> sailors = new LinkedHashMap<>();
+    private Turtle glassTurtle;
+    private Mob glassSquid;
+    private boolean glassTurtleHunted;
+    private Mob shoreSquid;
+    private Turtle beachTurtle;
+    private boolean beachTurtleHunted;
 
     private SmokeTest(MinecraftServer server) {
         this.server = server;
@@ -170,11 +188,16 @@ public final class SmokeTest {
             boatDamage = Math.max(boatDamage, boat.getDamage());
             chestBoatDamage = Math.max(chestBoatDamage, chestBoat.getDamage());
             scaredBoatDamage = Math.max(scaredBoatDamage, scaredBoat.getDamage());
+            iceBoatDamage = Math.max(iceBoatDamage, iceBoat.getDamage());
+            glassTurtleHunted |= glassSquid.getTarget() == glassTurtle && glassSquid.distanceToSqr(glassTurtle) < 2.5;
+            beachTurtleHunted |= shoreSquid.getTarget() == beachTurtle;
             // The sailor keeps poking this squid, so it should keep fleeing instead of biting.
             scaredSquid.setLastHurtByMob(scaredSailor);
         }
 
-        if (tick == CLICKS_AT) {
+        if (tick == BOARD_AT) {
+            boardBoats();
+        } else if (tick == CLICKS_AT) {
             testSwordShearing();
             testFeatherPlucking();
             testBrickCracking();
@@ -207,7 +230,7 @@ public final class SmokeTest {
         level = server.overworld();
         LOG.info("[smoketest] Starting");
         // Keeps the test area loaded and ticking without a real player nearby.
-        for (int chunkX = -1; chunkX <= 8; chunkX++) {
+        for (int chunkX = -1; chunkX <= 15; chunkX++) {
             for (int chunkZ = -1; chunkZ <= 1; chunkZ++) {
                 level.setChunkForced(chunkX, chunkZ, true);
             }
@@ -281,7 +304,40 @@ public final class SmokeTest {
         scaredSquid = spawn(EntityType.SQUID, scaredTank.offset(4, 0, 4));
         scaredBoat = spawn(EntityType.OAK_BOAT, scaredTank.offset(4, 5, 4));
         scaredSailor = spawnPlayer("SmokePoker", scaredBoat.position());
-        check("the poking sailor boards the boat", scaredSailor.startRiding(scaredBoat));
+        sailors.put(scaredSailor, scaredBoat);
+
+        // A boat on an ice road, and a squid under the ice that already chased it before it got there.
+        BlockPos iceTank = buildTank(base.offset(144, 0, -4));
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                level.setBlockAndUpdate(iceTank.offset(x, 4, z), Blocks.PACKED_ICE.defaultBlockState());
+            }
+        }
+        iceBoat = spawn(EntityType.OAK_BOAT, iceTank.offset(4, 5, 4));
+        skater = spawnPlayer("SmokeSkater", iceBoat.position());
+        sailors.put(skater, iceBoat);
+        iceSquid = spawn(EntityType.SQUID, iceTank.offset(4, 2, 4));
+
+        // A baby turtle in a glass box of water at the bottom of a squid's tank, close enough to the lid to be in reach.
+        // The squid is already after it, as if it saw the turtle before the glass was there.
+        BlockPos glassTank = buildTank(base.offset(176, 0, -4));
+        BlockPos box = glassTank.offset(4, 0, 4);
+        for (Direction side : Direction.values()) {
+            if (side != Direction.DOWN) {
+                level.setBlockAndUpdate(box.relative(side), Blocks.GLASS.defaultBlockState());
+            }
+        }
+        glassTurtle = spawnStill(EntityType.TURTLE, box);
+        glassTurtle.setPos(glassTurtle.getX(), glassTurtle.getY() + 0.7, glassTurtle.getZ());
+        glassTurtle.setAge(-24000);
+        glassSquid = spawn(EntityType.SQUID, glassTank.offset(4, 3, 4));
+        glassSquid.setTarget(glassTurtle);
+
+        // A baby turtle held just above a squid's tank: out of the water, but in plain sight.
+        BlockPos shoreTank = buildTank(base.offset(208, 0, -4));
+        shoreSquid = spawn(EntityType.SQUID, shoreTank.offset(4, 1, 4));
+        beachTurtle = spawnStill(EntityType.TURTLE, shoreTank.offset(4, 6, 4));
+        beachTurtle.setAge(-24000);
     }
 
     /** A squid in a tank, and a player sailing over it in a boat of {@code type}. */
@@ -289,8 +345,15 @@ public final class SmokeTest {
         spawn(EntityType.SQUID, tank.offset(4, 0, 4));
         AbstractBoat sailed = spawn(type, tank.offset(4, 5, 4));
         ServerPlayer sailor = spawnPlayer(sailorName, sailed.position());
-        check(sailorName + " boards the boat", sailor.startRiding(sailed));
+        sailors.put(sailor, sailed);
         return sailed;
+    }
+
+    private void boardBoats() {
+        sailors.forEach((sailor, boarded) -> check(sailor.getName().getString() + " boards the boat", sailor.startRiding(boarded)));
+        check("the boats of the sailors float", boat.isInWater() && chestBoat.isInWater() && scaredBoat.isInWater());
+        check("the boat on the ice stands on it", !iceBoat.isInWater());
+        iceSquid.setTarget(skater);
     }
 
     private void testSwordShearing() {
@@ -626,6 +689,10 @@ public final class SmokeTest {
         check("a squid bites a chest boat", chestBoatDamage > 0);
         check("a squid's bites don't break a chest boat", !chestBoat.isRemoved());
         check("a squid that was hurt flees instead of biting", scaredBoatDamage == 0 && !scaredBoat.isRemoved());
+        check("a squid under the ice doesn't bite a boat on top of it", iceBoatDamage == 0 && !iceBoat.isRemoved());
+        check("a squid swims up to a baby turtle behind glass", glassTurtleHunted);
+        check("a squid can't bite a baby turtle through glass", glassTurtle.isAlive() && glassTurtle.getHealth() == glassTurtle.getMaxHealth());
+        check("a squid leaves a baby turtle out of the water alone", beachTurtle.isAlive() && !beachTurtleHunted);
     }
 
     private void finish() {

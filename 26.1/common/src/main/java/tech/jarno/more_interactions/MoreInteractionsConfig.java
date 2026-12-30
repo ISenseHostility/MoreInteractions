@@ -85,10 +85,10 @@ public class MoreInteractionsConfig {
     }
 
     public static class Squids {
-        @Comment("Squids hunt baby turtles.")
+        @Comment("Squids hunt baby turtles in the water.")
         public boolean attackBabyTurtles = true;
 
-        @Comment("Squids attack the boats of players sailing over them. Never happens on Peaceful.")
+        @Comment("Squids attack the boats of players sailing over them. Boats on land or ice are left alone. Never happens on Peaceful.")
         public boolean attackBoats = true;
 
         @Comment("Damage done by one squid bite, in half hearts. A boat breaks when it takes more than 4 damage in a short time.")

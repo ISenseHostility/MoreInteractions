@@ -66,7 +66,8 @@ public class SquidAttackGoal extends Goal {
 
         cooldown = Math.max(cooldown - 1, 0);
         double reach = squid.getBbWidth() * 2.0f * squid.getBbWidth() * 2.0f + bitten.getBbWidth();
-        if (cooldown == 0 && squid.distanceToSqr(bitten) <= reach) {
+        // Not through ice, glass or a wall: a squid that lost sight of its target can still end up right behind one.
+        if (cooldown == 0 && squid.distanceToSqr(bitten) <= reach && squid.hasLineOfSight(bitten)) {
             cooldown = ATTACK_COOLDOWN;
             if (SquidHunting.bites() && bitten.hurt(squid.damageSources().mobAttack(squid), SquidHunting.biteDamage(bitten))) {
                 squid.setLastHurtMob(target);
