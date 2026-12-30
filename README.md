@@ -43,7 +43,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/squids.gif" alt="" width="64"></td>
-<td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles, and go after the boats of players who sail over them. Never on Peaceful, and a squid you hit swims off for a few seconds. Boats with a chest only get rocked, so your cargo stays dry.</td>
+<td><b>Hungry squids.</b> Squids and glow squids hunt baby turtles in the water, and go after the boats of players who sail over them. Turtles on the beach and boats on land or ice are safe. Never on Peaceful, and a squid you hit swims off for a few seconds. Boats with a chest only get rocked, so your cargo stays dry.</td>
 </tr>
 <tr>
 <td><img src="branding/features/touch-fire.gif" alt="" width="64"></td>
@@ -128,8 +128,8 @@ bricks = [
 | | `severity` | `AUTO` | `WEAK`, `MILD` or `SEVERE` (Hunger I, II or III). `AUTO` follows the difficulty: none on Peaceful, then weak, mild and severe on Easy, Normal and Hard. |
 | | `message` | `true` | Shows "You got food poisoning from ..." above the hotbar when it hits. |
 | | `sound` | `true` | Plays a sound when it hits. |
-| `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles. |
-| | `attackBoats` | `true` | Squids attack the boats of players sailing over them. |
+| `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles in the water. |
+| | `attackBoats` | `true` | Squids attack the boats of players sailing over them. Boats on land or ice are left alone. |
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
 | | `breakBoats` | `true` | Bites can break a boat. When `false`, or when the `mobGriefing` game rule is off, they only rock it. |
 | | `breakChestBoats` | `false` | Bites can also break a boat or raft with a chest, spilling its cargo (needs `breakBoats`). |
@@ -195,7 +195,7 @@ Found a mod that doesn't get along? Please [open an issue](https://github.com/IS
 Yes, every interaction has its own `enabled` setting (for squids: `attackBabyTurtles` and `attackBoats`).
 
 **Squids keep breaking my boat!**
-Squids only go for players in boats, never on Peaceful, and stop as soon as you get out. Hit one and it swims off for a few seconds. Boats with a chest only get rocked, unless `squids.breakChestBoats` is on, and with `squids.breakBoats` set to `false`, or the `mobGriefing` game rule off, no boat breaks at all. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
+Squids only go for players in boats on the water, never on Peaceful, and stop as soon as you get out or reach land. They can't bite through ice or walls. Hit one and it swims off for a few seconds. Boats with a chest only get rocked, unless `squids.breakChestBoats` is on, and with `squids.breakBoats` set to `false`, or the `mobGriefing` game rule off, no boat breaks at all. Set `squids.attackBoats` to `false` if you'd rather sail in peace.
 
 **My pickaxe cracks the bricks I want to put a torch on.**
 Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
@@ -230,7 +230,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, shears or wheat in the off hand goes first and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats, then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, shears or wheat in the off hand goes first and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge

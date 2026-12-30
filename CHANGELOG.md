@@ -2,6 +2,32 @@
 
 ---
 
+## 26.4.6
+
+- 🧊 Squids leave boats alone that aren't in the water. Before, a squid could go after a boat you drove over ice or parked on the shore, and bite it when it got close enough.
+- 🐢 Squids only hunt baby turtles that are in the water. Before, they also went after turtles on the beach.
+- 🪟 Squids no longer bite through ice, glass or walls. Before, a squid that was already chasing a boat or a baby turtle could still hurt it from the other side.
+
+## 26.3.5
+
+- The same changes as 26.4.6 (see its changelog).
+
+## 26.2.5
+
+- The same changes as 26.4.6 (see its changelog).
+
+## 26.1.5
+
+- The same changes as 26.4.6 (see its changelog).
+
+## 21.1.6
+
+- The same changes as 26.4.6 (see its changelog).
+
+## 20.1.5
+
+- The same changes as 26.4.6 (see its changelog).
+
 ## 26.4.5
 
 - 🛡️ A pickaxe no longer cracks bricks when you want to use what's in your other hand: raise a shield, hang a painting or item frame, place an armor stand, empty a bucket or light a fire, as usual. Before, only torches and blocks went first. Sneak to crack the bricks anyway. The new item tag `more_interactions:used_before_pickaxe` decides which items do this.
