@@ -2,6 +2,33 @@
 
 ---
 
+## 26.4.7
+
+- 🍞 A pickaxe no longer cracks bricks when you want to eat or drink what's in your other hand. Food goes first while you can eat it, and drinks always do: when you're not hungry, the pickaxe cracks the bricks as before. Sneak to crack them anyway.
+- 🏹 The same goes for a bow, crossbow, trident, fishing rod, spyglass, goat horn, ender pearl, firework rocket, boat and other things you throw or use, through the item tag `more_interactions:used_before_pickaxe`.
+- 🪢 Right-clicking a sheep or chicken you're leading lets it go again, like in vanilla, also with a sword or shears in your hand. Before, the sword sheared the sheep and the shears plucked the chicken, and it stayed on the lead. Shears also cut the lead of a tied-up chicken again before they pluck it. Sneak to use the tool anyway.
+- 🐢 Squids leave baby turtles alone on Peaceful, too. Before, only boats were safe there.
+
+## 26.3.6
+
+- The same changes as 26.4.7 (see its changelog).
+
+## 26.2.6
+
+- The same changes as 26.4.7 (see its changelog).
+
+## 26.1.6
+
+- The same changes as 26.4.7 (see its changelog).
+
+## 21.1.7
+
+- The same changes as 26.4.7 (see its changelog), except for cutting leads with shears: that isn't in this Minecraft version.
+
+## 20.1.6
+
+- The same changes as 26.4.7 (see its changelog), except for cutting leads with shears: that isn't in this Minecraft version, and neither are wind charges.
+
 ## 26.4.6
 
 - 🧊 Squids leave boats alone that aren't in the water. Before, a squid could go after a boat you drove over ice or parked on the shore, and bite it when it got close enough.

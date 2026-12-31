@@ -59,11 +59,11 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.gif" alt="" width="64"></td>
-<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch, block, item frame, bucket or shield in your other hand is used as usual: sneak to crack instead.</td>
+<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch, block, item frame, bucket, shield or food in your other hand is used as usual: sneak to crack instead.</td>
 </tr>
 </table>
 
-The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch, block or item frame to place, a shield to raise, a bucket to empty, or shears, a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead.
+The interactions use tool durability the vanilla way (Unbreaking applies, nothing wears out in creative mode), respect adventure mode and spawn protection, and work with either hand. When the item in your other hand has a use of its own there (a torch, block or item frame to place, a shield to raise, food to eat, an ender pearl to throw, a bucket to empty, or shears, a lead, name tag, dye or food for the animal), it goes first, like in vanilla: sneak to use the tool instead. Leads go first too: a click lets go of an animal you're leading, and from Minecraft 26.1 on, shears cut the lead of a tied-up one.
 
 <a name="installation"></a>
 <img src="branding/headers/installation.gif" alt="Installation" width="100%">
@@ -128,7 +128,7 @@ bricks = [
 | | `severity` | `AUTO` | `WEAK`, `MILD` or `SEVERE` (Hunger I, II or III). `AUTO` follows the difficulty: none on Peaceful, then weak, mild and severe on Easy, Normal and Hard. |
 | | `message` | `true` | Shows "You got food poisoning from ..." above the hotbar when it hits. |
 | | `sound` | `true` | Plays a sound when it hits. |
-| `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles in the water. |
+| `squids` | `attackBabyTurtles` | `true` | Squids hunt baby turtles in the water. Never on Peaceful. |
 | | `attackBoats` | `true` | Squids attack the boats of players sailing over them. Boats on land or ice are left alone. |
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
 | | `breakBoats` | `true` | Bites can break a boat. When `false`, or when the `mobGriefing` game rule is off, they only rock it. |
@@ -159,7 +159,7 @@ Which items, mobs and blocks take part is decided by tags, so a datapack or modp
 | `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
 | `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
 | `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
-| `more_interactions:used_before_pickaxe` | item | Items that go before a pickaxe when they're in your other hand, so a click on bricks uses them instead of cracking the bricks (blocks always do) | shields, item frames, painting, armor stand, flint and steel, fire charge, and buckets of water, lava, fish, axolotls and tadpoles |
+| `more_interactions:used_before_pickaxe` | item | Items that go before a pickaxe when they're in your other hand, so a click on bricks uses them instead of cracking the bricks (blocks, food you can eat and drinks always do) | shields, bows, crossbows, trident, fishing rod, spyglass, goat horn, ender pearl, eye of ender, snowball, eggs, wind charge (1.21.1 and later), bottle o' enchanting, splash and lingering potions, firework rocket, boats, item frames, painting, armor stand, flint and steel, fire charge, and buckets of water, lava, fish, axolotls and tadpoles |
 | `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
@@ -200,8 +200,8 @@ Squids only go for players in boats on the water, never on Peaceful, and stop as
 **My pickaxe cracks the bricks I want to put a torch on.**
 Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
 
-**My pickaxe doesn't crack bricks while I hold a shield.**
-The shield in your off hand goes first. Sneak to crack the bricks. To let the pickaxe go first instead, take shields out of the `more_interactions:used_before_pickaxe` item tag with a datapack.
+**My pickaxe doesn't crack bricks while I hold a shield or food.**
+What's in your off hand goes first (food only while you can eat it). Sneak to crack the bricks. To let the pickaxe go first instead, take shields out of the `more_interactions:used_before_pickaxe` item tag with a datapack.
 
 **Does food poisoning happen in creative mode?**
 No. It also never happens on Peaceful with the default `AUTO` severity.
@@ -230,7 +230,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, shears or wheat in the off hand goes first and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, food, shears or wheat in the off hand goes first, that a click still lets go of an animal on a lead and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge
