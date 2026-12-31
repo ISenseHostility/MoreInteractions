@@ -36,8 +36,11 @@ public final class SquidHunting {
         targets.addGoal(1, new SquidTargetGoal<>(squid, Player.class));
     }
 
-    /** Whether a squid may hunt {@code target} right now. Only in the water: a turtle on the beach or a boat on land or ice is left alone. */
+    /** Whether a squid may hunt {@code target} right now. Only in the water: a turtle on the beach or a boat on land or ice is left alone. Never on Peaceful. */
     public static boolean isPrey(LivingEntity target) {
+        if (target.level().getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
         MoreInteractionsConfig.Squids config = MoreInteractions.config().squids;
         if (target instanceof Turtle turtle) {
             return config.attackBabyTurtles && turtle.isBaby() && turtle.isInWater();
@@ -47,8 +50,7 @@ public final class SquidHunting {
                     && player.getVehicle() instanceof Boat boat
                     && boat.isInWater()
                     && !player.isCreative()
-                    && !player.isSpectator()
-                    && player.level().getDifficulty() != Difficulty.PEACEFUL;
+                    && !player.isSpectator();
         }
         return false;
     }

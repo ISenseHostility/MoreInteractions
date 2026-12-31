@@ -45,8 +45,9 @@ public final class FeatherPlucking {
             return InteractionResult.PASS;
         }
 
+        // A click lets go of a chicken you lead, as usual.
         // Seeds, a lead or a name tag in the other hand are used on the chicken as usual; sneak to pluck instead.
-        if (OtherHand.usedOn(player, hand, target)) {
+        if (OtherHand.usedOnLead(player, target) || OtherHand.usedOn(player, hand, target)) {
             return InteractionResult.PASS;
         }
 

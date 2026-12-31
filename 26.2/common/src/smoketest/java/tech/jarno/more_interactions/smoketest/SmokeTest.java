@@ -27,6 +27,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -123,6 +124,8 @@ public final class SmokeTest {
     private Mob chicken;
     private Mob calmChicken;
     private Mob pig;
+    private Sheep ledSheep;
+    private Mob ledChicken;
     private BlockPos bricks;
     private BlockPos lowBricks;
     private BlockPos goodBricks;
@@ -203,11 +206,14 @@ public final class SmokeTest {
             testFeatherPlucking();
             testBrickCracking();
             testOtherHand();
+            testFoodInOtherHand();
+            testLeads();
             testBrokenToolDrops();
             testBrokenToolSettings();
             testNoDamage();
             testBadBricksEntry();
             testMobGriefing();
+            testPeaceful();
             testClaims();
         } else if (tick == CLICKS_AT + 1) {
             testTouchCactus();
@@ -261,6 +267,8 @@ public final class SmokeTest {
         calmSheep = spawnStill(EntityTypes.SHEEP, base.offset(-2, 0, 2));
         calmChicken = spawnStill(EntityTypes.CHICKEN, base.offset(2, 0, -2));
         pig = spawnStill(EntityTypes.PIG, base.north(2));
+        ledSheep = spawnStill(EntityTypes.SHEEP, base.east(3));
+        ledChicken = spawnStill(EntityTypes.CHICKEN, base.south(3));
         bricks = base.offset(1, 0, -1);
         level.setBlockAndUpdate(bricks, Blocks.STONE_BRICKS.defaultBlockState());
         lowBricks = base.offset(-1, 0, -1);
@@ -401,7 +409,8 @@ public final class SmokeTest {
         player.setShiftKeyDown(false);
         check("sneaking cracks the bricks with a torch in the off hand", level.getBlockState(lowBricks).is(Blocks.CRACKED_STONE_BRICKS));
 
-        for (Item item : List.of(Items.SHIELD, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.PAINTING, Items.ITEM_FRAME)) {
+        for (Item item : List.of(Items.SHIELD, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.PAINTING,
+                Items.BOW, Items.FISHING_ROD, Items.SPYGLASS, Items.ENDER_PEARL, Items.FIREWORK_ROCKET, Items.OAK_BOAT, Items.ITEM_FRAME)) {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item));
             useOn(framedBricks, Direction.UP, InteractionHand.MAIN_HAND);
             check("a pickaxe leaves bricks alone with " + item + " in the off hand", level.getBlockState(framedBricks).is(Blocks.STONE_BRICKS));
@@ -431,6 +440,53 @@ public final class SmokeTest {
         interact(hungrySheep, InteractionHand.OFF_HAND);
         check("the wheat in the off hand feeds the sheep", hungrySheep.isInLove());
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /** Food goes first while the player can eat it, and drinks always do. */
+    private void testFoodInOtherHand() {
+        BlockPos wall = lowBricks;
+        level.setBlockAndUpdate(wall, Blocks.STONE_BRICKS.defaultBlockState());
+        hold(new ItemStack(Items.IRON_PICKAXE));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BREAD));
+        player.getFoodData().setFoodLevel(10);
+        useOn(wall, Direction.NORTH, InteractionHand.MAIN_HAND);
+        check("a pickaxe leaves bricks alone with food in the off hand of a hungry player", level.getBlockState(wall).is(Blocks.STONE_BRICKS));
+        player.getFoodData().setFoodLevel(20);
+        useOn(wall, Direction.NORTH, InteractionHand.MAIN_HAND);
+        check("a pickaxe cracks bricks with food in the off hand of a player who isn't hungry", level.getBlockState(wall).is(Blocks.CRACKED_STONE_BRICKS));
+
+        level.setBlockAndUpdate(wall, Blocks.STONE_BRICKS.defaultBlockState());
+        for (Item item : List.of(Items.GOLDEN_APPLE, Items.POTION, Items.MILK_BUCKET, Items.HONEY_BOTTLE)) {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item));
+            useOn(wall, Direction.NORTH, InteractionHand.MAIN_HAND);
+            check("a pickaxe leaves bricks alone with " + item + " in the off hand, hungry or not", level.getBlockState(wall).is(Blocks.STONE_BRICKS));
+            level.setBlockAndUpdate(wall, Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /** What vanilla does with leads goes before shearing and plucking; sneaking uses the tool anyway. */
+    private void testLeads() {
+        hold(new ItemStack(Items.IRON_SWORD));
+        ledSheep.setLeashedTo(player, true);
+        float health = ledSheep.getHealth();
+        interact(ledSheep);
+        check("clicking a sheep you lead with a sword lets it go", !ledSheep.isLeashed());
+        check("letting a sheep go doesn't shear or hurt it", !ledSheep.isSheared() && ledSheep.getHealth() == health);
+        ledSheep.setLeashedTo(player, true);
+        player.setShiftKeyDown(true);
+        interact(ledSheep);
+        player.setShiftKeyDown(false);
+        check("sneaking shears a sheep you lead", ledSheep.isSheared() && ledSheep.isLeashed());
+
+        // A chicken tied to something else: in vanilla, shears cut its lead.
+        hold(new ItemStack(Items.SHEARS));
+        ledChicken.setLeashedTo(pig, true);
+        float chickenHealth = ledChicken.getHealth();
+        interact(ledChicken);
+        check("shears cut a chicken's lead before they pluck it", !ledChicken.isLeashed() && ledChicken.getHealth() == chickenHealth);
+        interact(ledChicken);
+        check("shears pluck the chicken once its lead is off", ledChicken.getHealth() < chickenHealth);
     }
 
     private void testPluckingAgain() {
@@ -611,6 +667,15 @@ public final class SmokeTest {
         target.discard();
     }
 
+    /** On Peaceful squids hunt nothing, baby turtles included. */
+    private void testPeaceful() {
+        Difficulty before = level.getDifficulty();
+        check("squids hunt baby turtles in the water", SquidHunting.isPrey(glassTurtle));
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        check("squids leave baby turtles alone on Peaceful", !SquidHunting.isPrey(glassTurtle));
+        server.setDifficulty(before, true);
+    }
+
     /** A mod that protects land, asked after this one because it was loaded later, still gets to refuse a click first. */
     private void testClaims() {
         ClaimMod.protect(claimedBricks, deniedBricks, hungrySheep);
@@ -783,7 +848,7 @@ public final class SmokeTest {
 
     private void interact(Entity target, InteractionHand hand) {
         Vec3 location = new Vec3(0, target.getBbHeight() / 2, 0);
-        player.connection.handleInteract(new ServerboundInteractPacket(target.getId(), hand, location, false));
+        player.connection.handleInteract(new ServerboundInteractPacket(target.getId(), hand, location, player.isShiftKeyDown()));
     }
 
     private void useOn(BlockPos pos, Direction face) {

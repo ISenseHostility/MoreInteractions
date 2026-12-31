@@ -44,7 +44,7 @@ public final class BrickCracking {
         Direction face = hit.getDirection();
         BlockState state = level.getBlockState(pos);
         Block cracked = crackedVersionOf(state.getBlock(), config.bricks);
-        // A torch, block, item frame or shield in the other hand is used as usual; sneak to crack instead.
+        // A torch, block, item frame, shield or food in the other hand is used as usual; sneak to crack instead.
         if (cracked == null || OtherHand.usedOnBlock(player, hand)) {
             return InteractionResult.PASS;
         }

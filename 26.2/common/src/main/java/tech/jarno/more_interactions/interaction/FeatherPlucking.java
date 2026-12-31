@@ -44,8 +44,9 @@ public final class FeatherPlucking {
         if (!(target instanceof LivingEntity chicken) || !chicken.isAlive() || chicken.isBaby() || chicken.hurtTime > 0) {
             return InteractionResult.PASS;
         }
+        // A click lets go of a chicken you lead, and shears cut its lead, as usual.
         // Seeds, a lead or a name tag in the other hand are used on the chicken as usual; sneak to pluck instead.
-        if (OtherHand.usedOn(player, hand, target)) {
+        if (OtherHand.usedOnLead(player, hand, target) || OtherHand.usedOn(player, hand, target)) {
             return InteractionResult.PASS;
         }
 

@@ -39,8 +39,9 @@ public final class SwordShearing {
         if (!(target instanceof LivingEntity sheep) || !sheep.isAlive() || sheep.isBaby() || sheep.hurtTime > 0) {
             return InteractionResult.PASS;
         }
+        // A click lets go of a sheep you lead, as usual.
         // Shears, a lead, name tag, dye or wheat in the other hand are used on the sheep as usual; sneak to shear instead.
-        if (OtherHand.usedOn(player, hand, target)) {
+        if (OtherHand.usedOnLead(player, hand, target) || OtherHand.usedOn(player, hand, target)) {
             return InteractionResult.PASS;
         }
         if (target instanceof Shearable shearable && !shearable.readyForShearing()) {

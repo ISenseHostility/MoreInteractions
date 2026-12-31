@@ -40,7 +40,7 @@ public class MoreInteractionsConfig {
     @Comment("A tool that breaks drops one piece of the material it was made from. Armor can too.")
     public BrokenToolDrops brokenToolDrops = new BrokenToolDrops();
 
-    @Comment("Right-click bricks with a pickaxe to crack them. With a block, torch, shield or anything else in the more_interactions:used_before_pickaxe item tag in your other hand, sneak to crack instead of using that.")
+    @Comment("Right-click bricks with a pickaxe to crack them. With a block, torch, food you can eat, a drink, or anything in the more_interactions:used_before_pickaxe item tag (like a shield) in your other hand, sneak to crack instead of using that.")
     public CrackBricks crackBricks = new CrackBricks();
 
     public static class ShearWithSword {
@@ -85,7 +85,7 @@ public class MoreInteractionsConfig {
     }
 
     public static class Squids {
-        @Comment("Squids hunt baby turtles in the water.")
+        @Comment("Squids hunt baby turtles in the water. Never happens on Peaceful.")
         public boolean attackBabyTurtles = true;
 
         @Comment("Squids attack the boats of players sailing over them. Boats on land or ice are left alone. Never happens on Peaceful.")
