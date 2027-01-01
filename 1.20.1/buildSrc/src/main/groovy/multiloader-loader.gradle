@@ -48,8 +48,9 @@ if (providers.gradleProperty('smoketest').isPresent()) {
     }
     processResources {
         inputs.property('smoketest', true)
+        from(rootProject.file('common/src/smoketest/resources'))
         filesMatching("${mod_id}.mixins.json") {
-            filter { String line -> line.trim() == '"SquidMixin"' ? line + ",\n    \"SmokeTestConnectionAccessor\",\n    \"SmokeTestMixin\"" : line }
+            filter { String line -> line.trim() == '"SquidMixin"' ? line + ",\n    \"SmokeTestConnectionAccessor\",\n    \"SmokeTestBlocksMixin\",\n    \"SmokeTestItemsMixin\",\n    \"SmokeTestMixin\"" : line }
         }
     }
     // The jar, and on Fabric and Forge 1.20.1 the remapped jar that's made from it.

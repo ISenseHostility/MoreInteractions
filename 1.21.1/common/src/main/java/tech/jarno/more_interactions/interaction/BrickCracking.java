@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -21,8 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import tech.jarno.more_interactions.ModTags;
 import tech.jarno.more_interactions.MoreInteractions;
 import tech.jarno.more_interactions.MoreInteractionsConfig;
-
-import java.util.List;
 
 /** Right-click bricks with a pickaxe to crack them. */
 public final class BrickCracking {
@@ -43,7 +42,7 @@ public final class BrickCracking {
         BlockPos pos = hit.getBlockPos();
         Direction face = hit.getDirection();
         BlockState state = level.getBlockState(pos);
-        Block cracked = crackedVersionOf(state.getBlock(), config.bricks);
+        Block cracked = crackedVersionOf(state.getBlock(), config);
         // A torch, block, item frame, shield or food in the other hand is used as usual; sneak to crack instead.
         if (cracked == null || OtherHand.usedOnBlock(player, hand)) {
             return InteractionResult.PASS;
@@ -76,8 +75,30 @@ public final class BrickCracking {
         BRICKS.pairs(MoreInteractions.config().crackBricks.bricks);
     }
 
-    /** The block {@code block} cracks into, or null if it can't be cracked. */
-    private static Block crackedVersionOf(Block block, List<String> entries) {
-        return BRICKS.pairs(entries).get(block);
+    /**
+     * The block {@code block} cracks into, or null if it can't be cracked. The crackBricks.bricks setting goes first:
+     * an entry that turns a block into itself keeps it from cracking.
+     */
+    private static Block crackedVersionOf(Block block, MoreInteractionsConfig.CrackBricks config) {
+        Block listed = BRICKS.pairs(config.bricks).get(block);
+        if (listed != null) {
+            return listed == block ? null : listed;
+        }
+        return config.moddedBricks ? moddedCrackedVersionOf(block) : null;
+    }
+
+    /**
+     * The cracked version another mod has of its own bricks or tiles, found by its name: "cracked_ruby_bricks" or
+     * "ruby_bricks_cracked" for "ruby_bricks". Vanilla blocks are left to the setting, and unbreakable ones stay whole.
+     */
+    private static Block moddedCrackedVersionOf(Block block) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+        String path = id.getPath();
+        if (id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) || !path.contains("brick") && !path.contains("tile") || block.defaultDestroyTime() < 0) {
+            return null;
+        }
+        return BuiltInRegistries.BLOCK.getOptional(id.withPath("cracked_" + path))
+                .or(() -> BuiltInRegistries.BLOCK.getOptional(id.withPath(path + "_cracked")))
+                .orElse(null);
     }
 }

@@ -38,6 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -205,6 +206,7 @@ public final class SmokeTest {
             testBrokenToolSettings();
             testNoDamage();
             testBadBricksEntry();
+            testOtherMods();
             testMobGriefing();
             testPeaceful();
             testClaims();
@@ -244,6 +246,9 @@ public final class SmokeTest {
         check("is_pickaxe has the vanilla pickaxes", new ItemStack(Items.WOODEN_PICKAXE).is(ModTags.IS_PICKAXE));
         check("gives_food_poisoning has raw beef", new ItemStack(Items.BEEF).is(ModTags.GIVES_FOOD_POISONING));
         check("gives_food_poisoning leaves cooked beef out", !new ItemStack(Items.COOKED_BEEF).is(ModTags.GIVES_FOOD_POISONING));
+        // The smoke test's own data puts a bone in forge:raw_beef and a stick in c:foods/raw_fishes, as other mods do with their raw food.
+        check("gives_food_poisoning has what other mods tag as raw meat", new ItemStack(Items.BONE).is(ModTags.GIVES_FOOD_POISONING));
+        check("gives_food_poisoning has what other mods tag as raw fish", new ItemStack(Items.STICK).is(ModTags.GIVES_FOOD_POISONING));
         check("gives_food_poisoning has tropical fish", new ItemStack(Items.TROPICAL_FISH).is(ModTags.GIVES_FOOD_POISONING));
         check("raw chicken's own 30% chance of Hunger is seen", Math.abs(FoodPoisoning.hungerChanceOf(new ItemStack(Items.CHICKEN)) - 0.3) < 1.0E-6);
         check("raw beef has no Hunger of its own", FoodPoisoning.hungerChanceOf(new ItemStack(Items.BEEF)) == 0.0);
@@ -656,6 +661,47 @@ public final class SmokeTest {
 
         Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> config.crackBricks.bricks = bricksBefore);
         BrickCracking.loadBricks();
+    }
+
+    /** Bricks and items from another mod (see {@link OtherMod}) take part without being listed or tagged. */
+    private void testOtherMods() {
+        hold(new ItemStack(Items.IRON_PICKAXE));
+        check("bricks from another mod crack", crack("ruby_bricks") == OtherMod.block("cracked_ruby_bricks"));
+        check("tiles from another mod crack", crack("topaz_tiles") == OtherMod.block("topaz_tiles_cracked"));
+        int wear = player.getMainHandItem().getDamageValue();
+        check("bricks without a cracked version stay whole", crack("plain_bricks") == OtherMod.block("plain_bricks"));
+        check("a block from another mod that isn't bricks or tiles stays whole", crack("ruby_lamp") == OtherMod.block("ruby_lamp"));
+        check("unbreakable bricks from another mod stay whole", crack("vault_bricks") == OtherMod.block("vault_bricks"));
+
+        List<String> bricksBefore = new ArrayList<>(MoreInteractions.config().crackBricks.bricks);
+        Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> config.crackBricks.bricks = new ArrayList<>(List.of(
+                "smoketest:ruby_bricks -> smoketest:ruby_bricks",
+                "smoketest:topaz_tiles -> minecraft:cobblestone")));
+        check("a crackBricks entry that turns a block into itself keeps it whole", crack("ruby_bricks") == OtherMod.block("ruby_bricks"));
+        check("bricks that stay whole cost no durability", player.getMainHandItem().getDamageValue() == wear);
+        check("a crackBricks entry goes before the cracked version another mod has", crack("topaz_tiles") == Blocks.COBBLESTONE);
+        Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> {
+            config.crackBricks.bricks = bricksBefore;
+            config.crackBricks.moddedBricks = false;
+        });
+        check("with moddedBricks off bricks from another mod stay whole", crack("ruby_bricks") == OtherMod.block("ruby_bricks"));
+        Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> config.crackBricks.moddedBricks = true);
+        BrickCracking.loadBricks();
+
+        for (Item item : List.of(OtherMod.item("ruby_bow"), OtherMod.item("ruby_fishing_rod"))) {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item));
+            check("a pickaxe leaves bricks alone with " + item + " from another mod in the off hand", crack("ruby_bricks") == OtherMod.block("ruby_bricks"));
+        }
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(OtherMod.item("ruby")));
+        check("a pickaxe cracks bricks with an item that has no use in the off hand", crack("ruby_bricks") == OtherMod.block("cracked_ruby_bricks"));
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    }
+
+    /** Places a block of the other mod, clicks it with what the player holds, and returns what's there then. */
+    private Block crack(String path) {
+        level.setBlockAndUpdate(lowBricks, OtherMod.block(path).defaultBlockState());
+        useOn(lowBricks, Direction.NORTH, InteractionHand.MAIN_HAND);
+        return level.getBlockState(lowBricks).getBlock();
     }
 
     /** With the mobGriefing game rule off, a squid's bites (set to break a boat at once) only rock a boat. */

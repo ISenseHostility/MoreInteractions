@@ -8,8 +8,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.level.block.Block;
 
@@ -52,6 +54,21 @@ public final class ModTags {
 
     public static boolean isPickaxe(ItemStack stack) {
         return stack.is(IS_PICKAXE);
+    }
+
+    /**
+     * Whether an item in the other hand goes before a pickaxe. Besides the tag, that's every item from another mod that's
+     * held to use it, like a shield, bow or crossbow, and every modded fishing rod. Food and drinks only count while
+     * the player can eat or drink them, which isn't decided here.
+     */
+    public static boolean isUsedBeforePickaxe(ItemStack stack) {
+        return stack.is(USED_BEFORE_PICKAXE)
+                || (isHeldToUse(stack) || stack.getItem() instanceof FishingRodItem) && isModded(stack.typeHolder());
+    }
+
+    private static boolean isHeldToUse(ItemStack stack) {
+        ItemUseAnimation animation = stack.getUseAnimation();
+        return animation != ItemUseAnimation.NONE && animation != ItemUseAnimation.EAT && animation != ItemUseAnimation.DRINK;
     }
 
     public static boolean isSheep(Entity entity) {

@@ -140,6 +140,10 @@ public class MoreInteractionsConfig {
         public boolean enabled = true;
 
         @Synced
+        @Comment("Bricks and tiles from other mods crack too, when their mod has a cracked version of them (named like cracked_ruby_bricks for ruby_bricks). The bricks list goes first: an entry that turns a block into itself keeps it whole.")
+        public boolean moddedBricks = true;
+
+        @Synced
         @NestedType(String.class)
         @Comment("Which blocks can be cracked, and what they turn into, as \"<block> -> <cracked block>\".")
         public List<String> bricks = new ArrayList<>(List.of(

@@ -8,6 +8,26 @@
     "minecraft:rabbit",
     "minecraft:cod",
     "minecraft:salmon",
-    "minecraft:tropical_fish"
+    "minecraft:tropical_fish",
+    { "id": "#forge:raw_beef", "required": false },
+    { "id": "#forge:raw_pork", "required": false },
+    { "id": "#forge:raw_chicken", "required": false },
+    { "id": "#forge:raw_mutton", "required": false },
+    { "id": "#forge:raw_rabbit", "required": false },
+    { "id": "#forge:raw_meat", "required": false },
+    { "id": "#forge:raw_meats", "required": false },
+    { "id": "#forge:raw_fish", "required": false },
+    { "id": "#forge:raw_fishes", "required": false },
+    { "id": "#c:raw_beef", "required": false },
+    { "id": "#c:raw_pork", "required": false },
+    { "id": "#c:raw_chicken", "required": false },
+    { "id": "#c:raw_mutton", "required": false },
+    { "id": "#c:raw_rabbit", "required": false },
+    { "id": "#c:raw_meat", "required": false },
+    { "id": "#c:raw_meats", "required": false },
+    { "id": "#c:raw_fish", "required": false },
+    { "id": "#c:raw_fishes", "required": false },
+    { "id": "#c:foods/raw_meats", "required": false },
+    { "id": "#c:foods/raw_fishes", "required": false }
   ]
 }

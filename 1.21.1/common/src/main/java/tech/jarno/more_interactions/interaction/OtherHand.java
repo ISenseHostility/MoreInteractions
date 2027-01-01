@@ -29,13 +29,13 @@ final class OtherHand {
     private OtherHand() {
     }
 
-    /** Whether a click on a block with the tool in {@code hand} is left to the item in the off hand: a block, food or a drink, or anything in the used_before_pickaxe tag. */
+    /** Whether a click on a block with the tool in {@code hand} is left to the item in the off hand: a block, food or a drink, anything in the used_before_pickaxe tag, or a modded shield, bow or the like. */
     static boolean usedOnBlock(Player player, InteractionHand hand) {
         if (!yieldsTo(player, hand)) {
             return false;
         }
         ItemStack other = player.getOffhandItem();
-        return other.getItem() instanceof BlockItem || other.is(ModTags.USED_BEFORE_PICKAXE) || canEatOrDrink(player, other);
+        return other.getItem() instanceof BlockItem || ModTags.isUsedBeforePickaxe(other) || canEatOrDrink(player, other);
     }
 
     /** Whether a click on {@code target} with the tool in {@code hand} is left to the item in the off hand. */
