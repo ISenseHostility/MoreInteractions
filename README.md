@@ -59,7 +59,7 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.gif" alt="" width="64"></td>
-<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. The list is configurable. A torch, block, item frame, bucket, shield or food in your other hand is used as usual: sneak to crack instead.</td>
+<td><b>Crack bricks.</b> Right-click stone bricks, nether bricks, deepslate bricks or tiles, or polished blackstone bricks with a pickaxe to crack them. Bricks from other mods crack too, if their mod has a cracked version. The list is configurable. A torch, block, item frame, bucket, shield or food in your other hand is used as usual: sneak to crack instead.</td>
 </tr>
 </table>
 
@@ -108,6 +108,7 @@ overrides = [
 
 [crackBricks]
 enabled = true
+moddedBricks = true
 bricks = [
     "minecraft:stone_bricks -> minecraft:cracked_stone_bricks",
     "minecraft:nether_bricks -> minecraft:cracked_nether_bricks",
@@ -142,7 +143,8 @@ bricks = [
 | | `armor` | `false` | Broken armor drops its material too. |
 | | `overrides` | netherite → scrap | What drops instead of the material, as `"<material or tool> -> <item>"`. A tool's own entry wins over its material's, and `-> minecraft:air` drops nothing. Other things that wear out, like a fishing rod or a shield, drop something only with an entry of their own. Invalid entries are skipped with a warning in the log. |
 | `crackBricks` | `enabled` | `true` | Pickaxes crack bricks. |
-| | `bricks` | the vanilla bricks | What can be cracked, as `"<block> -> <cracked block>"`. Invalid entries are skipped with a warning in the log. |
+| | `moddedBricks` | `true` | Bricks and tiles from other mods crack too, when their mod has a cracked version of them, named like `cracked_ruby_bricks` (or `ruby_bricks_cracked`) for `ruby_bricks`. |
+| | `bricks` | the vanilla bricks | What can be cracked, as `"<block> -> <cracked block>"`. An entry goes before what `moddedBricks` finds, and one that turns a block into itself keeps it whole. Invalid entries are skipped with a warning in the log. |
 
 On a server, the settings for the click interactions (`shearWithSword`, `pluckFeathers` and `crackBricks`) are sent to every player who joins, so everyone plays by the server's rules.
 
@@ -159,8 +161,8 @@ Which items, mobs and blocks take part is decided by tags, so a datapack or modp
 | `more_interactions:is_sword` | item | Swords that can shear sheep | `#minecraft:swords` |
 | `more_interactions:is_shears` | item | Shears that can pluck chickens | shears, and modded shears through common tags |
 | `more_interactions:is_pickaxe` | item | Pickaxes that can crack bricks | `#minecraft:pickaxes` |
-| `more_interactions:used_before_pickaxe` | item | Items that go before a pickaxe when they're in your other hand, so a click on bricks uses them instead of cracking the bricks (blocks, food you can eat and drinks always do) | shields, bows, crossbows, trident, fishing rod, spyglass, goat horn, ender pearl, eye of ender, snowball, eggs, wind charge (1.21.1 and later), bottle o' enchanting, splash and lingering potions, firework rocket, boats, item frames, painting, armor stand, flint and steel, fire charge, and buckets of water, lava, fish, axolotls and tadpoles |
-| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later) |
+| `more_interactions:used_before_pickaxe` | item | Items that go before a pickaxe when they're in your other hand, so a click on bricks uses them instead of cracking the bricks (blocks, food you can eat and drinks always do) | shield, bow, crossbow, trident, spears (26.1 and later), fishing rod, spyglass, goat horn, ender pearl, eye of ender, snowball, eggs, wind charge (1.21.1 and later), bottle o' enchanting, splash and lingering potions, firework rocket, boats, item frames, painting, armor stand, flint and steel, fire charge, and buckets of water, lava, fish, axolotls and tadpoles |
+| `more_interactions:gives_food_poisoning` | item | Food that can give food poisoning | raw beef, porkchop, chicken, mutton, rabbit, cod, salmon and tropical fish (plus the common raw food tags of other mods: `c:foods/raw_meat` and `c:foods/raw_fish` on 1.21.1 and later, and the likes of `forge:raw_beef`, `forge:raw_fishes` and `c:raw_meat` on 1.20.1) |
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
 | `more_interactions:burns_when_punched` | block | Blocks that set you on fire when punched (a block with a `lit` state, like a campfire, only while lit) | `#minecraft:fire`, `#minecraft:campfires`, magma block |
@@ -176,12 +178,13 @@ The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `
 }
 ```
 
-The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones, and for modded fishing rods and items you hold to use, like shields and bows, which go before a pickaxe. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Modded tools and mobs:** see [Tags & datapacks](#tags--datapacks).
+- **Modded bricks:** they crack when their mod has a cracked version of them (see `crackBricks.moddedBricks`).
 - **Land claims and protection:** mods that protect land get to refuse a click first. Where they do, nothing gets sheared, plucked or cracked.
 - **Other squid mods:** More Interactions adds its hunting behaviour next to the squid's own, so behaviour from vanilla and other mods stays in place.
 - **Existing worlds:** nothing is added to the world, so the mod can be added to or removed from a world at any time.
@@ -201,7 +204,7 @@ Squids only go for players in boats on the water, never on Peaceful, and stop as
 Hold the torch in your off hand: it's placed as usual. Sneak to crack the bricks instead.
 
 **My pickaxe doesn't crack bricks while I hold a shield or food.**
-What's in your off hand goes first (food only while you can eat it). Sneak to crack the bricks. To let the pickaxe go first instead, take shields out of the `more_interactions:used_before_pickaxe` item tag with a datapack.
+What's in your off hand goes first (food only while you can eat it). Sneak to crack the bricks. To let the pickaxe go first instead, take shields out of the `more_interactions:used_before_pickaxe` item tag with a datapack (this works for vanilla items; shields from other mods always go first).
 
 **Does food poisoning happen in creative mode?**
 No. It also never happens on Peaceful with the default `AUTO` severity.
@@ -213,7 +216,7 @@ That was a lot for one broken tool, so it now drops netherite scrap. To get the 
 Yes, give it a line of its own in `brokenToolDrops.overrides`, like `"minecraft:fishing_rod -> minecraft:string"`.
 
 **Can I make other blocks crackable?**
-Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. The block's other properties (like which way stairs face) are kept.
+Yes, add a line like `"examplemod:clean_bricks -> examplemod:cracked_bricks"` to `crackBricks.bricks`. Bricks and tiles from other mods that have a cracked version named after them, like `cracked_ruby_bricks` for `ruby_bricks`, work without one. The block's other properties (like which way stairs face) are kept.
 
 <a name="building-from-source"></a>
 <img src="branding/headers/building.gif" alt="Building from source" width="100%">
@@ -230,7 +233,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, food, shears or wheat in the off hand goes first, that a click still lets go of an animal on a lead and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, food, shears or wheat in the off hand goes first, that a click still lets go of an animal on a lead and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, cracks the bricks of a pretend other mod, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge

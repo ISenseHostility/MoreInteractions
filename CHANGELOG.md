@@ -2,6 +2,33 @@
 
 ---
 
+## 26.4.8
+
+- 🧱 Bricks and tiles from other mods crack too, without adding them to the list: if their mod has a cracked version, named like `cracked_ruby_bricks` for `ruby_bricks`, a pickaxe turns them into it. On by default; the new setting `crackBricks.moddedBricks` turns it off. To keep just one of them whole, add it to `crackBricks.bricks` as its own cracked version: `"examplemod:ruby_bricks -> examplemod:ruby_bricks"`.
+- 🏹 Shields, bows, crossbows, fishing rods and other items you hold to use from other mods go before a pickaxe when they're in your other hand, like the vanilla ones. Before, the pickaxe cracked the bricks instead. Sneak to crack them anyway.
+- 🔱 Spears in your other hand go before a pickaxe too, like tridents already did.
+
+## 26.3.7
+
+- The same changes as 26.4.8 (see its changelog).
+
+## 26.2.7
+
+- The same changes as 26.4.8 (see its changelog).
+
+## 26.1.7
+
+- The same changes as 26.4.8 (see its changelog).
+
+## 21.1.8
+
+- The same changes as 26.4.8 (see its changelog), except for the vanilla spears: those aren't in this Minecraft version.
+
+## 20.1.7
+
+- The same changes as 26.4.8 (see its changelog), except for the vanilla spears: those aren't in this Minecraft version.
+- 🍖 Raw meat and fish from other mods can give you food poisoning too, when their mod adds them to the common raw food tags, like `forge:raw_beef` or `c:raw_meat`. Minecraft 1.21.1 and later already did this.
+
 ## 26.4.7
 
 - 🍞 A pickaxe no longer cracks bricks when you want to eat or drink what's in your other hand. Food goes first while you can eat it, and drinks always do: when you're not hungry, the pickaxe cracks the bricks as before. Sneak to crack them anyway.
