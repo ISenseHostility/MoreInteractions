@@ -2,6 +2,32 @@
 
 ---
 
+## 26.4.9
+
+- ✂️ Broken shears leave an iron ingot behind, like other broken tools leave their material. Before, they dropped nothing. It's on by default, as part of `brokenToolDrops`; to change what they drop, add `"minecraft:shears -> minecraft:iron_nugget"` to `brokenToolDrops.overrides`, or `"minecraft:shears -> minecraft:air"` for nothing.
+- 🧊 Punching a sulfur spike or an icicle with your bare hand hurts, like pointed dripstone already did. Part of `touchCactus`, on by default.
+- 🌵 Cacti and berry bushes from other mods hurt when you punch them, and their fire and magma set you on fire, without adding them to a tag. They do when they're built on the vanilla ones, and a freshly planted bush still has no thorns. Part of `touchCactus` and `touchFire`, on by default.
+
+## 26.3.8
+
+- The same changes as 26.4.9 (see its changelog), except for icicles: those aren't in this Minecraft version.
+
+## 26.2.8
+
+- The same changes as 26.4.9 (see its changelog), except for icicles: those aren't in this Minecraft version.
+
+## 26.1.8
+
+- The same changes as 26.4.9 (see its changelog), except for sulfur spikes and icicles: those aren't in this Minecraft version.
+
+## 21.1.9
+
+- The same changes as 26.4.9 (see its changelog), except for sulfur spikes and icicles: those aren't in this Minecraft version.
+
+## 20.1.8
+
+- The same changes as 26.4.9 (see its changelog), except for sulfur spikes and icicles: those aren't in this Minecraft version.
+
 ## 26.4.8
 
 - 🧱 Bricks and tiles from other mods crack too, without adding them to the list: if their mod has a cracked version, named like `cracked_ruby_bricks` for `ruby_bricks`, a pickaxe turns them into it. On by default; the new setting `crackBricks.moddedBricks` turns it off. To keep just one of them whole, add it to `crackBricks.bricks` as its own cracked version: `"examplemod:ruby_bricks -> examplemod:ruby_bricks"`.

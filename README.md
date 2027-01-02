@@ -47,15 +47,15 @@ No new blocks or items, nothing to craft or learn. Every interaction can be swit
 </tr>
 <tr>
 <td><img src="branding/features/touch-fire.gif" alt="" width="64"></td>
-<td><b>Fire is hot.</b> Punch fire, a lit campfire or magma with your bare hand and you catch fire yourself.</td>
+<td><b>Fire is hot.</b> Punch fire, a lit campfire or magma with your bare hand and you catch fire yourself. Fire and magma from other mods too.</td>
 </tr>
 <tr>
 <td><img src="branding/features/touch-cactus.gif" alt="" width="64"></td>
-<td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts. A freshly planted bush has no thorns yet.</td>
+<td><b>Cacti are prickly.</b> Punching a cactus, a sweet berry bush or pointed dripstone with your bare hand hurts. So do sulfur spikes (Minecraft 26.2 and later), icicles (26.4), and cacti and berry bushes from other mods. A freshly planted bush has no thorns yet.</td>
 </tr>
 <tr>
 <td><img src="branding/features/broken-tool-drops.gif" alt="" width="64"></td>
-<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond, or netherite scrap. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod. What each material drops, and how often, is configurable, and broken armor can drop its material too.</td>
+<td><b>Broken tools leave something behind.</b> When a tool breaks, it drops one piece of its material: planks, cobblestone, an iron or gold ingot, a diamond, or netherite scrap. Shears leave an iron ingot. From Minecraft 26.1 on, copper tools drop a copper ingot, spears their material too, and a broken mace leaves a breeze rod. What each material drops, and how often, is configurable, and broken armor can drop its material too.</td>
 </tr>
 <tr>
 <td><img src="branding/features/crack-bricks.gif" alt="" width="64"></td>
@@ -134,9 +134,9 @@ bricks = [
 | | `damage` | `3.0` | Damage per bite. A boat breaks when it takes more than 4 in a short time. |
 | | `breakBoats` | `true` | Bites can break a boat. When `false`, or when the `mobGriefing` game rule is off, they only rock it. |
 | | `breakChestBoats` | `false` | Bites can also break a boat or raft with a chest, spilling its cargo (needs `breakBoats`). |
-| `touchFire` | `enabled` | `true` | Punching something hot (fire, a lit campfire, magma: the `burns_when_punched` block tag) sets you on fire. |
+| `touchFire` | `enabled` | `true` | Punching something hot (fire, a lit campfire, magma: the `burns_when_punched` block tag, and fire and magma from other mods) sets you on fire. |
 | | `burnSeconds` | `4` | How long you burn. |
-| `touchCactus` | `enabled` | `true` | Punching something prickly (a cactus, sweet berry bush or pointed dripstone: the `hurts_when_punched` block tag) hurts. |
+| `touchCactus` | `enabled` | `true` | Punching something prickly (a cactus, sweet berry bush, pointed dripstone, sulfur spike or icicle: the `hurts_when_punched` block tag, and cacti and berry bushes from other mods) hurts. |
 | | `damage` | `2.0` | How much. |
 | `brokenToolDrops` | `enabled` | `true` | Broken tools drop a piece of their material. |
 | | `chance` | `100` | The chance that a broken tool drops anything, in percent. |
@@ -166,7 +166,7 @@ Which items, mobs and blocks take part is decided by tags, so a datapack or modp
 | `more_interactions:is_sheep` | entity type | Mobs that can be sheared with a sword | sheep |
 | `more_interactions:is_chicken` | entity type | Mobs that can be plucked | chicken |
 | `more_interactions:burns_when_punched` | block | Blocks that set you on fire when punched (a block with a `lit` state, like a campfire, only while lit) | `#minecraft:fire`, `#minecraft:campfires`, magma block |
-| `more_interactions:hurts_when_punched` | block | Blocks that hurt when punched (a sweet berry bush only once it has thorns) | cactus, sweet berry bush, pointed dripstone |
+| `more_interactions:hurts_when_punched` | block | Blocks that hurt when punched (a sweet berry bush only once it has thorns) | cactus, sweet berry bush, pointed dripstone (on 26.2 and later `#minecraft:speleothems`: also sulfur spikes, and icicles on 26.4) |
 
 The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `.../blocks/` on 1.20.1, and in `tags/item/`, `tags/entity_type/` and `tags/block/` on 1.21.1 and later. To let a modded sword shear sheep on 1.21.1 or later, for example:
 
@@ -178,13 +178,14 @@ The tags live in `data/more_interactions/tags/items/`, `.../entity_types/` and `
 }
 ```
 
-The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones, and for modded fishing rods and items you hold to use, like shields and bows, which go before a pickaxe. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
+The tags decide for every vanilla item, mob and block, so `"replace": true` can take any of them out, for example to keep wooden swords from shearing. Swords, shears and pickaxes from other mods are recognised even without these tags: on 1.20.1 and 1.21.1 when they extend the vanilla item classes, and from 26.1 on when they're in the vanilla `minecraft:swords` or `minecraft:pickaxes` tag (shears: when they extend the vanilla shears). The same goes for modded sheep and chickens that extend the vanilla ones, for modded fire, magma, cacti and sweet berry bushes that do, and for modded fishing rods and items you hold to use, like shields and bows, which go before a pickaxe. Those that are recognised by their class take part even when they're left out of a tag. Modded sheep that can be sheared the vanilla way drop their own wool; any other mob in `is_sheep` drops white wool.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Modded tools and mobs:** see [Tags & datapacks](#tags--datapacks).
 - **Modded bricks:** they crack when their mod has a cracked version of them (see `crackBricks.moddedBricks`).
+- **Modded fire, magma, cacti and berry bushes:** they burn or hurt when punched, like the vanilla ones, when they're built on those. Anything else can be added to the `burns_when_punched` and `hurts_when_punched` tags.
 - **Land claims and protection:** mods that protect land get to refuse a click first. Where they do, nothing gets sheared, plucked or cracked.
 - **Other squid mods:** More Interactions adds its hunting behaviour next to the squid's own, so behaviour from vanilla and other mods stays in place.
 - **Existing worlds:** nothing is added to the world, so the mod can be added to or removed from a world at any time.
@@ -233,7 +234,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Smoke tests**
 
-Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, food, shears or wheat in the off hand goes first, that a click still lets go of an animal on a lead and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, cracks the bricks of a pretend other mod, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
+Every version can test itself on a real dedicated server. A build with `-Psmoketest` adds a self-test that starts with the server: it shears a sheep with a sword, plucks a chicken, cracks bricks, checks that a torch, shield, item frame, food, shears or wheat in the off hand goes first, that a click still lets go of an animal on a lead and that a mod that protects land can refuse a click, breaks worn tools, punches a cactus, spikes and fire, tries the damage settings at 0 and a `crackBricks` list with mistakes in it, cracks the bricks and punches the cactus and fire of a pretend other mod, eats raw beef and lets squids hunt a baby turtle and sailors' boats (but not a turtle out of the water, or anything behind ice or glass), then logs `[smoketest] PASS` or `FAIL` per check and stops the server. These jars are named `*-smoketest.jar` and refuse to be published. To build one and run it on a fresh server (needs internet access):
 
 ```bash
 .github/scripts/run-smoketest.sh 26.4 neoforge
