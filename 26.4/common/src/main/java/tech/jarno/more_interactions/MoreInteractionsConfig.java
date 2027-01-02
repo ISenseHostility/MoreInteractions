@@ -34,7 +34,7 @@ public class MoreInteractionsConfig {
     @Comment("Punching something hot with your bare hand sets you on fire: fire, a lit campfire or magma (the more_interactions:burns_when_punched block tag).")
     public TouchFire touchFire = new TouchFire();
 
-    @Comment("Punching something prickly with your bare hand hurts: a cactus, a sweet berry bush or pointed dripstone (the more_interactions:hurts_when_punched block tag).")
+    @Comment("Punching something prickly with your bare hand hurts: a cactus, a sweet berry bush, pointed dripstone, a sulfur spike or an icicle (the more_interactions:hurts_when_punched block tag).")
     public TouchCactus touchCactus = new TouchCactus();
 
     @Comment("A tool that breaks drops one piece of the material it was made from. Armor can too.")

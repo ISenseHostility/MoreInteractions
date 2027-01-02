@@ -15,15 +15,20 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.MagmaBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The mod's tags. Modpacks and other mods can add to them with a datapack:
  * data/more_interactions/tags/items/..., data/more_interactions/tags/entity_types/... and data/more_interactions/tags/blocks/...
  * <p>
  * The tags decide for every vanilla item, mob and block, so a datapack can also take them out with "replace": true.
- * Modded swords, shears, pickaxes, sheep and chickens that extend the vanilla classes take part even when
- * they're not in a tag.
+ * Modded swords, shears, pickaxes, sheep, chickens, fires, magma, cacti and berry bushes that extend the vanilla
+ * classes take part even when they're not in a tag.
  */
 public final class ModTags {
 
@@ -80,7 +85,19 @@ public final class ModTags {
         return entity.getType().is(IS_CHICKEN) || entity instanceof Chicken && isModded(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 
-    /** Whether an item or mob comes from another mod. Vanilla ones are left to the tags alone. */
+    /** Whether punching a block burns. Besides the tag, that's every fire and magma block from another mod. */
+    public static boolean burnsWhenPunched(BlockState state) {
+        return state.is(BURNS_WHEN_PUNCHED)
+                || (state.getBlock() instanceof BaseFireBlock || state.getBlock() instanceof MagmaBlock) && isModded(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+    }
+
+    /** Whether punching a block hurts. Besides the tag, that's every cactus and sweet berry bush from another mod. */
+    public static boolean hurtsWhenPunched(BlockState state) {
+        return state.is(HURTS_WHEN_PUNCHED)
+                || (state.getBlock() instanceof CactusBlock || state.getBlock() instanceof SweetBerryBushBlock) && isModded(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+    }
+
+    /** Whether an item, mob or block comes from another mod. Vanilla ones are left to the tags alone. */
     private static boolean isModded(ResourceLocation id) {
         return !id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE);
     }

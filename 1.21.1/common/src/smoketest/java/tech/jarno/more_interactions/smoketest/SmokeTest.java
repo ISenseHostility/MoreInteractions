@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -216,6 +217,8 @@ public final class SmokeTest {
             testTouchFire();
         } else if (tick == BERRY_BUSH_AT) {
             testTouchBerryBush();
+            testTouchSpikes();
+            testTouchOtherMods();
         } else if (tick == PLUCK_AGAIN_AT) {
             testPluckingAgain();
         } else if (tick == EAT_AT) {
@@ -513,11 +516,13 @@ public final class SmokeTest {
 
         check("a broken netherite sword drops netherite scrap, not an ingot", dropsFromBreaking(Items.NETHERITE_SWORD, Items.NETHERITE_SCRAP) == 1
                 && countNear(player, stack -> stack.is(Items.NETHERITE_INGOT)) == 0);
+        check("broken shears drop an iron ingot", dropsFromBreaking(Items.SHEARS, Items.IRON_INGOT) == 1);
 
         Balm.getConfig().updateLocalConfig(MoreInteractionsConfig.class, config -> config.brokenToolDrops.overrides = new ArrayList<>(List.of(
                 "minecraft:golden_sword -> minecraft:stick",
                 "minecraft:gold_ingot -> minecraft:gold_nugget",
                 "minecraft:iron_sword -> minecraft:air",
+                "minecraft:shears -> minecraft:iron_nugget",
                 "minecraft:fishing_rod -> minecraft:string",
                 "minecraft:bow -> minecraft:bone",
                 "minecraft:flint_and_steel -> minecraft:flint",
@@ -530,6 +535,7 @@ public final class SmokeTest {
                 && countNear(player, stack -> stack.is(Items.GOLD_NUGGET)) == 0);
         check("a material's override replaces the material", dropsFromBreaking(Items.GOLDEN_PICKAXE, Items.GOLD_NUGGET) == 1);
         check("an override to minecraft:air drops nothing", dropsFromBreaking(Items.IRON_SWORD, Items.IRON_INGOT) == 0);
+        check("an override for shears wins over their iron ingot", dropsFromBreaking(Items.SHEARS, Items.IRON_NUGGET) == 1);
         check("an override works for a fishing rod, which has no material of its own", dropsFromBreaking(Items.FISHING_ROD, Items.STRING) == 1);
         check("an override works for a bow", dropsFromBreaking(Items.BOW, Items.BONE) == 1);
         check("an override works for a flint and steel", dropsFromBreaking(Items.FLINT_AND_STEEL, Items.FLINT) == 1);
@@ -758,6 +764,40 @@ public final class SmokeTest {
         level.setBlockAndUpdate(berryBush, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
         punch(berryBush, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
         check("punching a sweet berry bush hurts", player.getHealth() < health);
+    }
+
+    /** Everything that grows into a spike hurts to punch. */
+    private void testTouchSpikes() {
+        for (Block spike : List.of(Blocks.POINTED_DRIPSTONE)) {
+            check("punching " + spike + " hurts", punchHurts(spike.defaultBlockState()));
+        }
+    }
+
+    /** Hot and prickly blocks from another mod (see {@link OtherMod}) hurt like the vanilla ones, without being tagged. */
+    private void testTouchOtherMods() {
+        check("punching a cactus from another mod hurts", punchHurts(OtherMod.block("ruby_cactus").defaultBlockState()));
+        BlockState bush = OtherMod.block("ruby_berry_bush").defaultBlockState();
+        check("punching a freshly planted berry bush from another mod doesn't hurt", !punchHurts(bush));
+        check("punching a berry bush from another mod hurts", punchHurts(bush.setValue(SweetBerryBushBlock.AGE, 1)));
+        check("punching a lamp from another mod doesn't hurt", !punchHurts(OtherMod.block("ruby_lamp").defaultBlockState()));
+
+        level.setBlockAndUpdate(lowBricks, OtherMod.block("ruby_magma").defaultBlockState());
+        check("punching magma from another mod sets you on fire", punchSetsOnFire(lowBricks));
+        level.setBlockAndUpdate(lowBricks.below(), Blocks.SOUL_SAND.defaultBlockState());
+        level.setBlockAndUpdate(lowBricks, OtherMod.block("ruby_fire").defaultBlockState());
+        check("punching fire from another mod sets you on fire", punchSetsOnFire(lowBricks));
+        level.setBlockAndUpdate(lowBricks, Blocks.AIR.defaultBlockState());
+    }
+
+    /** Places {@code state} and punches it, as a healthy player who wasn't hurt just before. */
+    private boolean punchHurts(BlockState state) {
+        level.setBlockAndUpdate(lowBricks, state);
+        hold(ItemStack.EMPTY);
+        player.setHealth(player.getMaxHealth());
+        player.invulnerableTime = 0;
+        punch(lowBricks, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+        punch(lowBricks, ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK);
+        return player.getHealth() < player.getMaxHealth();
     }
 
     private void startEating() {

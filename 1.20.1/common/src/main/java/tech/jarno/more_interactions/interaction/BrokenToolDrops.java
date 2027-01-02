@@ -43,6 +43,9 @@ public final class BrokenToolDrops {
                 return;
             }
             material = armorItem.getMaterial().getRepairIngredient();
+        } else if (tool.is(Items.SHEARS)) {
+            // Nothing repairs shears in an anvil, but they're made of iron.
+            material = Ingredient.of(Items.IRON_INGOT);
         } else if (OVERRIDES.pairs(config.overrides).containsKey(tool.getItem())) {
             material = Ingredient.EMPTY;
         } else {

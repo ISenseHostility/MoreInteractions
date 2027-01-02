@@ -13,14 +13,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.MagmaBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The mod's tags. Modpacks and other mods can add to them with a datapack:
  * data/more_interactions/tags/item/..., data/more_interactions/tags/entity_type/... and data/more_interactions/tags/block/...
  * <p>
  * The tags decide for every vanilla item, mob and block, so a datapack can also take them out with "replace": true.
- * Modded shears, sheep and chickens that extend the vanilla classes take part even when they're not in a tag.
+ * Modded shears, sheep, chickens, fires, magma, cacti and berry bushes that extend the vanilla classes take part
+ * even when they're not in a tag.
  * Since Minecraft 1.21.5 swords and pickaxes are no longer item classes of their own: modded ones are recognised
  * by the vanilla minecraft:swords and minecraft:pickaxes tags, which is_sword and is_pickaxe include.
  */
@@ -79,7 +85,19 @@ public final class ModTags {
         return entity.typeHolder().is(IS_CHICKEN) || entity instanceof Chicken && isModded(entity.typeHolder());
     }
 
-    /** Whether an item or mob comes from another mod. Vanilla ones are left to the tags alone. */
+    /** Whether punching a block burns. Besides the tag, that's every fire and magma block from another mod. */
+    public static boolean burnsWhenPunched(BlockState state) {
+        return state.is(BURNS_WHEN_PUNCHED)
+                || (state.getBlock() instanceof BaseFireBlock || state.getBlock() instanceof MagmaBlock) && isModded(state.typeHolder());
+    }
+
+    /** Whether punching a block hurts. Besides the tag, that's every cactus and sweet berry bush from another mod. */
+    public static boolean hurtsWhenPunched(BlockState state) {
+        return state.is(HURTS_WHEN_PUNCHED)
+                || (state.getBlock() instanceof CactusBlock || state.getBlock() instanceof SweetBerryBushBlock) && isModded(state.typeHolder());
+    }
+
+    /** Whether an item, mob or block comes from another mod. Vanilla ones are left to the tags alone. */
     private static boolean isModded(Holder<?> holder) {
         return holder.unwrapKey().map(key -> !key.identifier().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)).orElse(true);
     }

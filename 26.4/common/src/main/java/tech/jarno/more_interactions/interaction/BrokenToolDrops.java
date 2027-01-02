@@ -75,7 +75,8 @@ public final class BrokenToolDrops {
     private static Item materialOf(ItemStack broken) {
         Repairable repairable = broken.get(DataComponents.REPAIRABLE);
         if (repairable == null) {
-            return Items.AIR;
+            // Nothing repairs shears in an anvil, but they're made of iron.
+            return broken.is(Items.SHEARS) ? Items.IRON_INGOT : Items.AIR;
         }
         // The first entry of the material's tag, like oak planks for wooden tools or cobblestone for stone tools.
         return repairable.items().stream().findFirst().map(Holder::value).orElse(Items.AIR);
